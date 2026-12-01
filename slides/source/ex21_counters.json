@@ -1,0 +1,103 @@
+{
+  "title": "Counting repeated observations",
+  "slides": [
+    {
+      "title": "Two birds share the highest count",
+      "body": "A survey lists species in sighting order. The field guide ranks species by how often they appeared. When counts tie, the species seen earlier comes first.",
+      "code": [
+        "sightings = [\"wren\", \"tern\", \"tern\", \"auk\", \"wren\"]"
+      ],
+      "takeaway": "Predict the first species in the guide. Which sighting settles the tie?"
+    },
+    {
+      "title": "The first sighting survives a tie",
+      "body": "Tern briefly led after the third sighting. Wren caught up on the fifth. The tie uses the position of the first sighting of each species.",
+      "table": [
+        [
+          "Species",
+          "Sightings",
+          "First position",
+          "Rank"
+        ],
+        [
+          "wren",
+          "2",
+          "1",
+          "1"
+        ],
+        [
+          "tern",
+          "2",
+          "2",
+          "2"
+        ],
+        [
+          "auk",
+          "1",
+          "4",
+          "3"
+        ]
+      ],
+      "takeaway": "Reordering the first two sightings changes the winner while preserving every count."
+    },
+    {
+      "title": "A Counter records frequencies",
+      "body": "A Counter maps each item to its number of occurrences. update adds the new occurrences. As with other dictionaries, items() lets you read each key together with its count.",
+      "code": [
+        "from collections import Counter",
+        "",
+        "delivery = Counter([\"tin\", \"zinc\", \"tin\"])",
+        "delivery.update([\"zinc\", \"iron\"])",
+        "print(delivery[\"zinc\"], delivery[\"gold\"])",
+        "print(list(delivery))"
+      ],
+      "takeaway": "This prints 2 and 0, then ['tin', 'zinc', 'iron']. Reading an absent key leaves the key list unchanged."
+    },
+    {
+      "title": "An iterator can run out",
+      "body": "Imagine making one pass to record first sightings and another to count them. Both loops would share the position of the same iterator.",
+      "code": [
+        "feed = iter([\"finch\", \"swift\", \"finch\"])",
+        "print(next(feed))",
+        "print(list(feed))",
+        "print(list(feed))"
+      ],
+      "takeaway": "The first list has two entries. The last list is empty. What observations would a second counting pass see?"
+    },
+    {
+      "title": "A cutoff can split a tie",
+      "body": "A gallery has three labels. In rank order they are Moss, Ash, and Moss Green. Moss and Ash each occur four times, and Moss appeared first. The cutoff controls how many ranked entries to keep.",
+      "table": [
+        [
+          "Requested entries",
+          "Expected labels"
+        ],
+        [
+          "1",
+          "Moss"
+        ],
+        [
+          "2",
+          "Moss, Ash"
+        ],
+        [
+          "8",
+          "Moss, Ash, Moss Green"
+        ],
+        [
+          "0",
+          "Empty list"
+        ]
+      ],
+      "takeaway": "A negative Python slice endpoint counts back from the end. Decide what the exercise requires for a negative request."
+    },
+    {
+      "title": "Which two tags survive?",
+      "body": "A journal records the tags below in one pass. Treat capitalization as part of the label. Decide the result for a two-entry limit by hand before opening the exercise.",
+      "code": [
+        "tags = iter([\"Rain\", \"fog\", \"rain\", \"fog\", \"Rain\", \"rain\"])"
+      ],
+      "takeaway": "How would swapping the first two tags affect the ranking? What evidence for the tie can you keep in one pass?"
+    }
+  ]
+}

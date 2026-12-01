@@ -1,0 +1,115 @@
+{
+  "title": "Repeated and independent traversal",
+  "slides": [
+    {
+      "title": "Where did the second ticket go?",
+      "body": "An iterable can supply an iterator. An iterator remembers its current position. Here the source is already an iterator. Predict all three values before running the example.",
+      "takeaway": "Do the names guest and host refer to separate positions?",
+      "code": [
+        "tickets = iter((64, 71, 88))",
+        "guest = iter(tickets)",
+        "host = iter(tickets)",
+        "print(next(guest))",
+        "print(next(host))",
+        "print(list(guest))"
+      ]
+    },
+    {
+      "title": "Two names, one position",
+      "body": "The example prints 64, 71, then [88]. Calling iter() on this iterator returns the same object. list(guest) reads what remains and advances that shared position to the end.",
+      "takeaway": "next(guest) now raises StopIteration, the exception that signals the end of an iterator.",
+      "table": [
+        [
+          "Operation",
+          "Value obtained",
+          "Next unread ticket"
+        ],
+        [
+          "next(guest)",
+          "64",
+          "71"
+        ],
+        [
+          "next(host)",
+          "71",
+          "88"
+        ],
+        [
+          "list(guest)",
+          "[88]",
+          "None left"
+        ],
+        [
+          "list(host)",
+          "[]",
+          "None left"
+        ]
+      ]
+    },
+    {
+      "title": "A tuple supports separate positions",
+      "body": "A tuple can supply a fresh iterator on each call. For a class that defines __iter__, iter(obj) calls that method and expects an iterator back. Trace the two positions in this example.",
+      "takeaway": "The first line prints 45, 51, 45. The second prints [51] and [51, 51].",
+      "code": [
+        "seats = (45, 51, 51)",
+        "near = iter(seats)",
+        "far = iter(seats)",
+        "print(next(near), next(near), next(far))",
+        "print(list(near), list(far))"
+      ]
+    },
+    {
+      "title": "When can an input be read twice?",
+      "body": "A generator expression supplies values on demand and remembers one position. A projectionist reviews all three finite readings, then tries to review the same source again.",
+      "takeaway": "The retained readings are [15, 21, 21]. The second read of source produces [].",
+      "code": [
+        "source = (speed * 3 for speed in (5, 7, 7))",
+        "readings = list(source)",
+        "print(readings)",
+        "print(list(source))"
+      ]
+    },
+    {
+      "title": "A new iterator can still see later edits",
+      "body": "Imagine a caller handing you a list, then changing it before your first traversal. Taking a separate copy at receipt preserves the old values. Making an iterator later over the caller's list observes the edit.",
+      "takeaway": "This prints ['gate', 'hall'] and ['dock', 'hall']. Where in an object's lifetime would you promise a snapshot?",
+      "code": [
+        "caller = [\"gate\", \"hall\"]",
+        "received = caller.copy()",
+        "caller[0] = \"dock\"",
+        "print(received, list(iter(caller)))"
+      ]
+    },
+    {
+      "title": "An independent playback test",
+      "body": "A recorder accepts a finite source of notes. Design expected results before coding. Use the same source in all steps, with two readers created from the recorder.",
+      "takeaway": "What belongs to the recorder, and what must each reader own?",
+      "table": [
+        [
+          "Step",
+          "Action"
+        ],
+        [
+          "1",
+          "Record E, G, G, B from a one-pass source."
+        ],
+        [
+          "2",
+          "Advance reader A twice, then reader B once."
+        ],
+        [
+          "3",
+          "Finish reader B and request one more note."
+        ],
+        [
+          "4",
+          "Read the remainder from A."
+        ],
+        [
+          "5",
+          "Repeat with an empty recording."
+        ]
+      ]
+    }
+  ]
+}

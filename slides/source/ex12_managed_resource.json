@@ -1,0 +1,131 @@
+{
+  "title": "What happens inside with",
+  "slides": [
+    {
+      "title": "When does a with block act?",
+      "body": "redirect_stdout is a context manager. It temporarily sends printed text to a different destination. Creating the manager, entering the block and leaving the block are three separate events. Predict which message the buffer receives.",
+      "code": [
+        "from contextlib import redirect_stdout",
+        "from io import StringIO",
+        "buffer = StringIO()",
+        "session = redirect_stdout(buffer)",
+        "print(\"ready\")",
+        "with session:",
+        "    print(\"gust 38\")"
+      ],
+      "takeaway": "After the block, where will print(\"finished\") write?"
+    },
+    {
+      "title": "Entry and exit change where print writes",
+      "body": "The previous example stores only 'gust 38\\n' in the buffer. Creating the manager leaves output alone. Entering it redirects output. Leaving it restores the earlier destination.",
+      "table": [
+        [
+          "Moment",
+          "Destination of print"
+        ],
+        [
+          "After creating session",
+          "Original output"
+        ],
+        [
+          "Inside with session",
+          "buffer"
+        ],
+        [
+          "After leaving the block",
+          "Original output"
+        ]
+      ],
+      "takeaway": "A with block calls the manager's entry and exit methods. Each method has its own job."
+    },
+    {
+      "title": "Which object follows as?",
+      "body": "The name after as receives the value returned by the entry method. nullcontext is a standard-library example that hands the caller a chosen value and does nothing on exit.",
+      "code": [
+        "from contextlib import nullcontext",
+        "",
+        "measurements = []",
+        "scope = nullcontext(measurements)",
+        "with scope as active:",
+        "    active.append(38)",
+        "    print(active is measurements)"
+      ],
+      "takeaway": "The expression prints True because active names the same list. An equal copy would fail that identity check."
+    },
+    {
+      "title": "A generator can define a context manager",
+      "body": "The contextmanager decorator turns a generator function into a manager factory. Entry runs the generator up to yield. On normal exit, it resumes after yield. This example traces one visit to a room.",
+      "code": [
+        "from contextlib import contextmanager",
+        "@contextmanager",
+        "def visit():",
+        "    print(\"arrive\")",
+        "    yield \"studio\"",
+        "    print(\"leave\")"
+      ],
+      "takeaway": "A with block that prints the value from visit() displays arrive, studio and leave on separate lines."
+    },
+    {
+      "title": "Which statement survives an error?",
+      "body": "An exception in a managed block returns to the generator at yield. A statement after yield can be skipped. Test the independent finally rule on this conversion error and predict which message appears.",
+      "code": [
+        "try:",
+        "    int(\"rain\")",
+        "    print(\"converted\")",
+        "finally:",
+        "    print(\"attempt finished\")"
+      ],
+      "takeaway": "The finally block prints before ValueError reaches the caller. A successful cleanup lets that same exception continue."
+    },
+    {
+      "title": "What if entry fails?",
+      "body": "Python calls the exit method only after entry succeeds. Compare three runs of one with statement. The last run fails before there is an object to give the block.",
+      "table": [
+        [
+          "Run",
+          "Did entry finish?",
+          "Does Python call exit?"
+        ],
+        [
+          "Body returns normally",
+          "Yes",
+          "Yes"
+        ],
+        [
+          "Body raises LookupError",
+          "Yes",
+          "Yes"
+        ],
+        [
+          "Entry raises OSError",
+          "No",
+          "No"
+        ]
+      ],
+      "takeaway": "The position where an error occurs determines which cleanup code can run."
+    },
+    {
+      "title": "Trace a failed recorder",
+      "body": "A manager accepts a function that opens a recorder. The recorder writes one reading, then a second write raises a particular OSError object. Sketch the events a pytest check should observe.",
+      "table": [
+        [
+          "Experiment",
+          "What would you record?"
+        ],
+        [
+          "Construct the manager, then pause",
+          "Calls to open the recorder so far"
+        ],
+        [
+          "Enter, then let the second write fail",
+          "Object handed to the block and cleanup calls"
+        ],
+        [
+          "Repeat with an opener that fails",
+          "Whether any code in the body runs"
+        ]
+      ],
+      "takeaway": "Which event should happen exactly once? How would you check that the caller received the original error?"
+    }
+  ]
+}

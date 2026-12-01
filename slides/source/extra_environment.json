@@ -1,0 +1,127 @@
+{
+  "title": "Python environments and package locations",
+  "slides": [
+    {
+      "title": "Two projects report the same version",
+      "body": "Sound and Lights each have a .venv folder. Each folder holds a separate Python environment with its own installed packages. Suppose you enter the Lights directory while Sound's environment is active.",
+      "table": [
+        [
+          "Observation",
+          "Result in this shell"
+        ],
+        [
+          "Current directory",
+          "/work/lights"
+        ],
+        [
+          "Installed version reported by Python for idna",
+          "3.10"
+        ],
+        [
+          "Version required by Lights",
+          "3.10"
+        ]
+      ],
+      "takeaway": "Can you tell from these observations which installed copy Python used?"
+    },
+    {
+      "title": "A command name resolves to a file",
+      "body": "Run these shell commands from the Lights project. The first prints your current directory. The second asks the shell which executable the name python selects. The third asks the running interpreter for its own path.",
+      "code": [
+        "pwd",
+        "command -v python",
+        "python -c 'import sys; print(sys.executable)'"
+      ],
+      "takeaway": "Changing directories does not activate a different environment. It is possible to edit one project and run another project's Python."
+    },
+    {
+      "title": "Compare two terminal sessions",
+      "body": "These are example outputs from two shells in /work/lights. Each imports idna version 3.10. The executable path distinguishes the environments even though the directory and version agree.",
+      "table": [
+        [
+          "Observation",
+          "Shell A",
+          "Shell B"
+        ],
+        [
+          "pwd",
+          "/work/lights",
+          "/work/lights"
+        ],
+        [
+          "sys.executable",
+          "/work/sound/.venv/bin/python",
+          "/work/lights/.venv/bin/python"
+        ],
+        [
+          "idna.__version__",
+          "3.10",
+          "3.10"
+        ]
+      ],
+      "takeaway": "Shell B runs Lights' interpreter. A package version alone cannot identify who installed it or where its files live."
+    },
+    {
+      "title": "Where did the import come from?",
+      "body": "Run this Python code in either interpreter. sys.prefix names the active environment. idna.__file__ names the module file Python actually loaded. In Shell B both paths start inside /work/lights/.venv.",
+      "code": [
+        "import idna",
+        "import sys",
+        "",
+        "print(sys.prefix)",
+        "print(idna.__file__)"
+      ],
+      "takeaway": "In a virtual environment, sys.base_prefix identifies the underlying Python installation. Its path differs from sys.prefix."
+    },
+    {
+      "title": "A reproducible environment starts with committed files",
+      "body": "Suppose a project declares a package in pyproject.toml and records its selected version in uv.lock. A new checkout gives you a place to test whether those two files describe a working setup.",
+      "table": [
+        [
+          "Action",
+          "What it establishes"
+        ],
+        [
+          "Clone the local Git repository",
+          "Only committed project files enter the new checkout."
+        ],
+        [
+          "Run uv sync --locked in the clone",
+          "uv checks the lock against the project and installs the locked environment."
+        ],
+        [
+          "Activate the new .venv",
+          "Shell commands now find its executables first."
+        ],
+        [
+          "Deactivate",
+          "The shell restores its earlier search path."
+        ]
+      ],
+      "takeaway": "A dependency installed by hand can work in the first checkout and still be missing from a fresh one."
+    },
+    {
+      "title": "Which observation would settle it?",
+      "body": "In the optional lab, the setup test reports a package error. Your terminal shows the version you expected. The shell and your editor might have started different interpreters.",
+      "table": [
+        [
+          "Question",
+          "Evidence to collect"
+        ],
+        [
+          "Which environment ran the failing test?",
+          "Interpreter path from that process"
+        ],
+        [
+          "Which installed files did it find?",
+          "Package version and installation directory"
+        ],
+        [
+          "Can someone reproduce this setup?",
+          "What a clean checkout needs before its first passing run"
+        ]
+      ],
+      "takeaway": "What two paths would you compare before reinstalling anything, and what would count as a mismatch?"
+    }
+  ]
+}

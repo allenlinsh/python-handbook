@@ -1,0 +1,110 @@
+{
+  "title": "Equality and dictionary keys",
+  "slides": [
+    {
+      "title": "Will a rebuilt key find the parcel?",
+      "body": "A depot labels a shelf with a floor and a bay number. Predict the two booleans and the result of the dictionary lookup. Both constructions run before the lookup.",
+      "takeaway": "Does a dictionary require the caller to keep the original object?",
+      "code": [
+        "shelf = (6, 28)",
+        "rebuilt = tuple([6, 28])",
+        "stock = {shelf: \"lamp\"}",
+        "print(rebuilt is shelf)",
+        "print(rebuilt == shelf)",
+        "print(stock[rebuilt])"
+      ]
+    },
+    {
+      "title": "A dictionary can find an equal key",
+      "body": "With CPython the prints are False, True, then lamp. The tuples compare equal because their elements match. A dictionary uses a hash, an integer that narrows the search, and checks candidates for a match.",
+      "takeaway": "Equal keys must have equal hashes. Unequal keys can share a hash.",
+      "table": [
+        [
+          "Lookup",
+          "Equal to (6, 28)?",
+          "stock.get(key)"
+        ],
+        [
+          "(6, 28)",
+          "Yes",
+          "'lamp'"
+        ],
+        [
+          "(28, 6)",
+          "No",
+          "None"
+        ],
+        [
+          "(6, 29)",
+          "No",
+          "None"
+        ]
+      ]
+    },
+    {
+      "title": "A dataclass names its fields",
+      "body": "A dataclass uses annotated fields to generate methods, including construction and equality. Positional arguments follow declaration order. Keyword arguments can name the fields in either order.",
+      "takeaway": "The output is True. A parcel with the same port and a different mass compares unequal.",
+      "code": [
+        "from dataclasses import dataclass",
+        "@dataclass",
+        "class Parcel:",
+        "    mass: int",
+        "    port: str",
+        "a = Parcel(46, \"Ushuaia\")",
+        "print(a == Parcel(port=\"Ushuaia\", mass=46))"
+      ]
+    },
+    {
+      "title": "Why a mutable parcel cannot be a key",
+      "body": "Continue with Parcel and a from the previous page. Its generated equality depends on fields that you can reassign. The default dataclass therefore disables hashing. Look up the frozen option in the dataclass documentation.",
+      "takeaway": "The assignment succeeds, the comparison prints False, and the last line prints True.",
+      "code": [
+        "twin = Parcel(46, \"Ushuaia\")",
+        "a.mass = 48",
+        "print(a == twin)",
+        "print(Parcel.__hash__ is None)"
+      ]
+    },
+    {
+      "title": "What else must a key guarantee?",
+      "body": "Freezing a dataclass blocks ordinary field reassignment. Hashing also depends on the field values. Consider two tuples that contain the same coordinates represented in different ways.",
+      "takeaway": "A frozen record whose equality uses a list field can still fail when you use it as a key.",
+      "code": [
+        "grid = {(12, (31, 47)): \"surveyed\"}",
+        "print(grid[(12, (31, 47))])",
+        "try:",
+        "    hash((12, [31, 47]))",
+        "except TypeError as error:",
+        "    print(type(error).__name__)"
+      ]
+    },
+    {
+      "title": "Which observation tests each requirement?",
+      "body": "A weather station stores one count per antenna and channel. Design a small test for each row. Decide which outcomes involve equality, dictionary behavior and protection against reassignment.",
+      "takeaway": "Which single-field changes would expose a key that compares only one field?",
+      "table": [
+        [
+          "Operation",
+          "Question"
+        ],
+        [
+          "Construct ('west', 63) twice",
+          "Can a count written with one key be read with the other?"
+        ],
+        [
+          "Change only the channel",
+          "How many entries should a new write leave?"
+        ],
+        [
+          "Change only the antenna",
+          "Would the old count still be reachable?"
+        ],
+        [
+          "Assign to an existing key's field",
+          "Which exception would establish that the write was rejected?"
+        ]
+      ]
+    }
+  ]
+}

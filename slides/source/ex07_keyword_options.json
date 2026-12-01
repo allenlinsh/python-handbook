@@ -1,0 +1,41 @@
+{
+  "title": "Named arguments and missing values",
+  "slides": [
+    {
+      "title": "Can this function tell the calls apart?",
+      "body": "An editor lets you leave a caption alone or clear it explicitly. This function prints the value that reaches its body. Predict both lines.",
+      "code": ["def inspect_caption(caption=None):", "    print(repr(caption))", "", "inspect_caption()", "inspect_caption(caption=None)"],
+      "takeaway": "If both lines match, what information has the function lost?"
+    },
+    {
+      "title": "A default can erase the distinction",
+      "body": "Both calls print None. Python fills in a missing argument with its default before the body runs. An editor needs a distinct representation for each instruction below.",
+      "table": [["Action", "Caption before", "Caption after"], ["Leave the field alone", "'Map'", "'Map'"], ["Clear the caption", "'Map'", "None"], ["Supply empty text", "'Map'", "''"]],
+      "takeaway": "An empty string has a meaning here. A check such as if caption skips it."
+    },
+    {
+      "title": "A unique object can stand for an empty slot",
+      "body": "A sensor records None when a reading fails. An empty slot means nobody has attempted the reading. Give that state its own object and compare its identity with is.",
+      "code": ["unread = object()", "slots = [unread, None, 0, '']", "for value in slots:", "    print(value is unread, bool(value))"],
+      "takeaway": "Only the first value is unread. The other three values all give False when converted to bool."
+    },
+    {
+      "title": "Some arguments must be named",
+      "body": "A bare star in a function signature makes the parameters after it keyword-only. A caller supplies each of those values by name.",
+      "code": ["def delivery_note(parcel, *, urgent=False):", "    return parcel, urgent", "", "print(delivery_note('P16', urgent=True))"],
+      "takeaway": "This prints ('P16', True). Passing True as a second positional argument would raise TypeError."
+    },
+    {
+      "title": "Copies keep independent dictionary entries",
+      "body": "A preview starts from a saved layout. Watch what happens when the preview assigns a new value to one key.",
+      "code": ["saved = {'rows': 11, 'paper': 'linen'}", "preview = saved.copy()", "preview['rows'] = 17", "print(saved['rows'], preview['rows'])", "print('color' in preview)"],
+      "takeaway": "You get 11 and 17. A key that nobody supplied, such as color, is still absent."
+    },
+    {
+      "title": "Which edits change the record?",
+      "body": "A rehearsal starts with the settings below. Treat each row as a separate edit of the original. Write the keys and values you expect to see after each edit.",
+      "table": [["Original settings", "Incoming edit"], ["{'repeat': 6, 'room': 'D'}", "Supply neither field"], ["{'repeat': 6, 'room': 'D'}", "Supply repeat as 0"], ["{'repeat': 6, 'room': 'D'}", "Supply room as None"], ["{'repeat': 6}", "Supply room as an empty string"]],
+      "takeaway": "Which observation distinguishes an absent key from a key whose value is None?"
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "title": "Binary search for a boundary",
+  "slides": [
+    {
+      "title": "Which release first accepted a file?",
+      "body": "Eight releases tested the same file. Once a release accepted the file, every later release did too. You can inspect one numbered release at a time. Your first check finds a pass at index 4.",
+      "table": [
+        [
+          "Release index",
+          "0 through 3",
+          "4",
+          "5 through 7"
+        ],
+        [
+          "Observed",
+          "Unknown",
+          "Pass",
+          "Unknown"
+        ]
+      ],
+      "takeaway": "Which release indices can still contain the first pass? Could it be 4 itself?"
+    },
+    {
+      "title": "A passing release keeps its place",
+      "body": "Track the possible answer positions, including both ends. Position 8 means every release failed. Each observation below narrows those positions while keeping the first pass possible.",
+      "table": [
+        [
+          "Before checking",
+          "Probe and result",
+          "Possible first pass afterward"
+        ],
+        [
+          "0 through 8",
+          "4 passes",
+          "0 through 4"
+        ],
+        [
+          "0 through 4",
+          "2 fails",
+          "3 through 4"
+        ],
+        [
+          "3 through 4",
+          "3 passes",
+          "3 only"
+        ]
+      ],
+      "takeaway": "A pass at 4 ruled out later positions. A failure at 2 ruled out position 2 and every earlier one."
+    },
+    {
+      "title": "Why an exact match is insufficient",
+      "body": "Imagine receiving several tickets stamped with the same time. You want to insert a new ticket ahead of all existing tickets with its stamp. Python indices count from zero.",
+      "code": [
+        "stamps = (11, 16, 16, 16, 25, 41)",
+        "print(list(enumerate(stamps)))"
+      ],
+      "takeaway": "A probe at index 3 sees 16. The first 16 sits at index 1, so finding one copy leaves the boundary unresolved."
+    },
+    {
+      "title": "The answer can lie past the last item",
+      "body": "One shelf holds four books ordered by height. Imagine placing a card just before the first book tall enough to qualify. There are five positions for the card.",
+      "table": [
+        [
+          "Shelf heights",
+          "Card threshold",
+          "Card position",
+          "Reason"
+        ],
+        [
+          "12, 18, 29, 35",
+          "10",
+          "0",
+          "The first book qualifies."
+        ],
+        [
+          "12, 18, 29, 35",
+          "20",
+          "2",
+          "29 is the first qualifying height."
+        ],
+        [
+          "12, 18, 29, 35",
+          "40",
+          "4",
+          "Every book is shorter."
+        ],
+        [
+          "Empty shelf",
+          "15",
+          "0",
+          "Only one position exists."
+        ]
+      ],
+      "takeaway": "Position 4 names a valid boundary on the four-book shelf. Reading the item at index 4 would raise IndexError."
+    },
+    {
+      "title": "How far does one probe get you?",
+      "body": "If the possible answer positions cover both endpoints, the middle position divides the range. Integer division gives an integer index. A slice of a list would copy items before you even inspect their values.",
+      "code": [
+        "left, right = 13, 28",
+        "probe = (left + right) // 2",
+        "print(probe)",
+        "left, right = 20, 21",
+        "print((left + right) // 2)"
+      ],
+      "takeaway": "The midpoint is 20. If only positions 20 and 21 remain, what must change after checking position 20?"
+    },
+    {
+      "title": "How many reads does halving require?",
+      "body": "For 32 releases, the first pass has 33 possible positions, including the position after the last release. A middle probe leaves at most half the candidates, rounded up.",
+      "table": [
+        [
+          "Number of probes",
+          "Maximum positions still possible"
+        ],
+        [
+          "0",
+          "33"
+        ],
+        [
+          "1",
+          "17"
+        ],
+        [
+          "2",
+          "9"
+        ],
+        [
+          "3",
+          "5"
+        ],
+        [
+          "6",
+          "1"
+        ]
+      ],
+      "takeaway": "Six indexed reads suffice in this example. Keeping only the endpoints avoids copying inputs as the interval shrinks."
+    },
+    {
+      "title": "A boundary you can test by hand",
+      "body": "For each target, sketch the position separating smaller readings from readings that meet the target. Then choose a middle index and explain which positions its value rules out.",
+      "code": [
+        "readings = (14, 22, 37, 37, 37, 46, 55)",
+        "targets = (12, 37, 42, 60)"
+      ],
+      "takeaway": "Which target exposes stopping on equality? Which exposes reading beyond the end? How would you notice a probe that repeats forever?"
+    }
+  ]
+}

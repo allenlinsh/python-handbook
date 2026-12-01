@@ -1,0 +1,112 @@
+{
+  "title": "Who owns this value?",
+  "slides": [
+    {
+      "title": "Two palettes, one change",
+      "body": "A class describes a type of object. Calling Palette() makes one instance of that class. Before running this example, predict the contents of the second palette.",
+      "takeaway": "Would making the second palette after the call to add() change your prediction?",
+      "code": [
+        "class Palette:",
+        "    colors = {\"ochre\"}",
+        "warm = Palette()",
+        "cool = Palette()",
+        "warm.colors.add(\"rose\")",
+        "print(sorted(cool.colors))"
+      ]
+    },
+    {
+      "title": "Both palettes find the same set",
+      "body": "Python runs the class body once. It attaches the set to Palette. Neither instance has its own colors attribute, so both lookups find that set. Adding an element changes the existing set.",
+      "takeaway": "A third Palette() also finds both colors.",
+      "table": [
+        [
+          "After the addition",
+          "Observed value"
+        ],
+        [
+          "sorted(warm.colors)",
+          "['ochre', 'rose']"
+        ],
+        [
+          "sorted(cool.colors)",
+          "['ochre', 'rose']"
+        ],
+        [
+          "warm.colors is cool.colors",
+          "True"
+        ],
+        [
+          "vars(cool)",
+          "{}"
+        ]
+      ]
+    },
+    {
+      "title": "Assignment creates an instance attribute",
+      "body": "Continuing with the same palettes, assign a new set to cool.colors. Python now finds that attribute directly on cool. The original set still belongs to the class.",
+      "takeaway": "This prints ['ochre', 'rose'], ['teal'], then True. Assigning cool.colors leaves the class set available to warm.",
+      "code": [
+        "cool.colors = {\"teal\"}",
+        "print(sorted(warm.colors))",
+        "print(sorted(cool.colors))",
+        "print(\"colors\" in vars(cool))"
+      ]
+    },
+    {
+      "title": "What happens when an instance is created?",
+      "body": "Python calls __init__ on each new mailbox. The name self refers to that specific instance. Each call below assigns a label to the mailbox being created.",
+      "takeaway": "This prints 408 and 512. If a third mailbox gets label 604, which other labels change?",
+      "code": [
+        "class Mailbox:",
+        "    def __init__(self, number):",
+        "        self.label = number",
+        "north = Mailbox(408)",
+        "south = Mailbox(512)",
+        "print(north.label, south.label)"
+      ]
+    },
+    {
+      "title": "An earlier view can change",
+      "body": "A second name for a list refers to the same list. A tuple built from the list captures its current elements in order. Here the elements are integers, so they cannot change in place.",
+      "takeaway": "This prints [38, 38, 46] and (38, 38). Both repetitions survive.",
+      "code": [
+        "temperatures = [38, 38]",
+        "live = temperatures",
+        "saved = tuple(temperatures)",
+        "temperatures.append(46)",
+        "print(live, saved)"
+      ]
+    },
+    {
+      "title": "A test that distinguishes two mistakes",
+      "body": "Two kiosks record tickets independently. A receipt records what one kiosk had seen at that moment. Predict the three values after the last row.",
+      "takeaway": "Which observation would expose shared state? Which would expose a receipt that changes later?",
+      "table": [
+        [
+          "Step",
+          "Action"
+        ],
+        [
+          "1",
+          "North records ticket 61 twice."
+        ],
+        [
+          "2",
+          "Save North's receipt."
+        ],
+        [
+          "3",
+          "South records ticket 74."
+        ],
+        [
+          "4",
+          "North records ticket 86."
+        ],
+        [
+          "Inspect",
+          "North now, South now, North's earlier receipt."
+        ]
+      ]
+    }
+  ]
+}

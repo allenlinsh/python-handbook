@@ -1,0 +1,99 @@
+{
+  "title": "Function defaults and shared objects",
+  "slides": [
+    {
+      "title": "Which reading does the first caller keep?",
+      "body": "A function records the latest temperature in a dictionary. Both calls omit the optional book argument. Predict the two printed values before going on.",
+      "code": [
+        "def stamp(degrees, book={}):",
+        "    book[\"last\"] = degrees",
+        "    return book",
+        "",
+        "morning = stamp(14)",
+        "evening = stamp(27)",
+        "print(morning[\"last\"], evening[\"last\"])"
+      ],
+      "takeaway": "Which line creates the dictionary? How many times does Python run that line?"
+    },
+    {
+      "title": "One dictionary receives two writes",
+      "body": "Python evaluates a default expression when it executes the function definition. Each call that omits book receives that same dictionary. morning and evening both refer to it.",
+      "table": [
+        [
+          "Moment",
+          "Name holding the dictionary",
+          "Value of the last reading"
+        ],
+        [
+          "After the definition",
+          "Function default",
+          "No reading yet"
+        ],
+        [
+          "After stamp(14)",
+          "Default and morning",
+          "14"
+        ],
+        [
+          "After stamp(27)",
+          "Default, morning and evening",
+          "27"
+        ],
+        [
+          "At print",
+          "morning and evening",
+          "27, 27"
+        ]
+      ],
+      "takeaway": "A later write through one name is visible through every other name for that dictionary."
+    },
+    {
+      "title": "When two empty lists are different",
+      "body": "Equality compares the contents. Identity asks whether two names refer to the very same object. Predict what changes when you append through spare.",
+      "code": [
+        "kit = []",
+        "spare = kit",
+        "other = []",
+        "print(kit == other, kit is other)",
+        "spare.append(18)",
+        "print(kit, other)"
+      ],
+      "takeaway": "The first line of output is True False. The second is [18] []."
+    },
+    {
+      "title": "An empty argument can belong to the caller",
+      "body": "Both None and an empty list count as false in a condition. An empty list can still be a deliberate choice by a caller who wants to see later changes.",
+      "code": [
+        "tray = []",
+        "print(bool(None), bool(tray))",
+        "print(tray is None)",
+        "tray.append(31)",
+        "print(tray)"
+      ],
+      "takeaway": "The first print gives False False. The identity check gives False for the caller's empty tray."
+    },
+    {
+      "title": "Two empty results can hide a bug",
+      "body": "Design a small experiment for collect_batch. Use two calls with omitted buffers and a third call with an explicitly supplied empty list. Make your checks distinguish independent results from shared state.",
+      "table": [
+        [
+          "Call",
+          "What to record"
+        ],
+        [
+          "First omitted buffer, no events",
+          "Keep the returned list under a name."
+        ],
+        [
+          "Second omitted buffer, no events",
+          "Compare its identity with the first result."
+        ],
+        [
+          "Caller supplies an empty list and two events",
+          "Keep both the original list and the return value."
+        ]
+      ],
+      "takeaway": "Which identity checks should be true? Which single append would expose unwanted sharing?"
+    }
+  ]
+}

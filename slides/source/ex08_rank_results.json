@@ -1,0 +1,142 @@
+{
+  "title": "Sort keys and stable ties",
+  "slides": [
+    {
+      "title": "Which ticket appears first?",
+      "body": "A station board lists routes by departure hour, earliest first. For the same hour it lists the larger bus first. If both numbers match, the tickets stay in arrival order. Predict the displayed route names.",
+      "table": [
+        [
+          "Arrival order",
+          "Route",
+          "Hour",
+          "Seats"
+        ],
+        [
+          "1",
+          "Elm",
+          "15",
+          "30"
+        ],
+        [
+          "2",
+          "Pine",
+          "12",
+          "22"
+        ],
+        [
+          "3",
+          "Oak",
+          "15",
+          "42"
+        ],
+        [
+          "4",
+          "Ash",
+          "15",
+          "42"
+        ]
+      ],
+      "takeaway": "Which single comparison decides the first ticket, even though it has the fewest seats?"
+    },
+    {
+      "title": "Each field resolves a narrower tie",
+      "body": "Pine leaves at 12. All other routes leave at 15. Within that group, 42 seats ranks ahead of 30. Oak and Ash still tie. A stable sort keeps them in arrival order.",
+      "table": [
+        [
+          "Position",
+          "Route",
+          "Reason"
+        ],
+        [
+          "1",
+          "Pine",
+          "Earliest hour"
+        ],
+        [
+          "2",
+          "Oak",
+          "42 seats, arrived before Ash"
+        ],
+        [
+          "3",
+          "Ash",
+          "42 seats"
+        ],
+        [
+          "4",
+          "Elm",
+          "30 seats"
+        ]
+      ],
+      "takeaway": "Oak appears before Ash even though Ash comes first alphabetically. Neither name affects the sort."
+    },
+    {
+      "title": "A key selects what Python compares",
+      "body": "sorted() accepts an iterable and returns a new list. Its key function takes one item and returns a value for comparison. Here a word's length determines its place.",
+      "code": [
+        "calls = ['mango', 'kiwi', 'fig', 'pear']",
+        "by_length = sorted(iter(calls), key=len)",
+        "print(by_length)",
+        "print(calls)"
+      ],
+      "takeaway": "The result is ['fig', 'kiwi', 'pear', 'mango']. The input list keeps its original order."
+    },
+    {
+      "title": "Python compares tuple entries in order",
+      "body": "A warehouse sorts shelf coordinates. Python compares aisle numbers first, then bin numbers if the aisles match. This makes a tuple useful as a sort key.",
+      "code": [
+        "print((11, 90) < (14, 20))",
+        "print((11, 90) < (11, 20))",
+        "print((11, 90) == (11, 90))"
+      ],
+      "takeaway": "The results are True, False and True. Once two entries differ, later entries cannot change that comparison."
+    },
+    {
+      "title": "reverse=True applies to the whole key",
+      "body": "Setting reverse=True orders both fields backwards. The second example uses lambda to define a one-line function that returns the negative seat count. Predict which hour leads the first list and which count leads the second.",
+      "code": [
+        "tickets = [(15, 30), (12, 22), (15, 42)]",
+        "print(sorted(tickets, reverse=True))",
+        "print(sorted([30, 22, 42], key=lambda seats: -seats))"
+      ],
+      "takeaway": "The second print orders seat counts 42, 30, 22. A numeric key can change direction for one field."
+    },
+    {
+      "title": "Which orders can you rule out?",
+      "body": "A review queue puts the most severe report first. Equal severities use the earliest submission minute. With both numbers equal, reports stay in arrival order. Write the queue by hand before choosing a key.",
+      "table": [
+        [
+          "Arrival",
+          "Report",
+          "Severity",
+          "Minute"
+        ],
+        [
+          "1",
+          "Violet",
+          "7",
+          "34"
+        ],
+        [
+          "2",
+          "Cedar",
+          "9",
+          "47"
+        ],
+        [
+          "3",
+          "Ash",
+          "7",
+          "34"
+        ],
+        [
+          "4",
+          "Mica",
+          "9",
+          "32"
+        ]
+      ],
+      "takeaway": "What would go wrong if the report name became one more part of the key?"
+    }
+  ]
+}

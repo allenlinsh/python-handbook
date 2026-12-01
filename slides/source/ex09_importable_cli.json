@@ -1,0 +1,94 @@
+{
+  "title": "Importing and running modules",
+  "slides": [
+    {
+      "title": "What runs during an import?",
+      "body": "Save this as clockwork.py. From the same directory, predict the output of python -m clockwork and of python -c \"import clockwork\". Each command starts a fresh Python process.",
+      "code": [
+        "def minutes(hours):",
+        "    return hours * 60",
+        "",
+        "print(minutes(3))"
+      ],
+      "takeaway": "Which line produces output? When does Python reach it?"
+    },
+    {
+      "title": "One file, two module names",
+      "body": "Python runs the top-level statements in both cases. The def statement creates a function. The unindented print then calls it. Python assigns a different value to __name__ depending on how you start the module.",
+      "table": [
+        [
+          "Command",
+          "Value of __name__",
+          "Output"
+        ],
+        [
+          "python -m clockwork",
+          "'__main__'",
+          "180"
+        ],
+        [
+          "python -c \"import clockwork\"",
+          "'clockwork'",
+          "180"
+        ]
+      ],
+      "takeaway": "Defining minutes does no arithmetic. Calling minutes(3) computes 180."
+    },
+    {
+      "title": "A module can offer two entry points",
+      "body": "Replace the final print in clockwork.py with these two lines. Running the module now prints 180. Importing it gives another program access to minutes without producing output.",
+      "code": [
+        "if __name__ == \"__main__\":",
+        "    print(minutes(3))"
+      ],
+      "takeaway": "After import clockwork, a caller can still ask for clockwork.minutes(7)."
+    },
+    {
+      "title": "Reading input changes what remains",
+      "body": "sys.stdin is Python's text stream for standard input. Each read advances its position. StringIO lets you try the same read operations on a string without waiting for keyboard input.",
+      "code": [
+        "from io import StringIO",
+        "",
+        "source = StringIO(\"17\\n42\\n\")",
+        "print(repr(source.readline()))",
+        "print(repr(source.read()))"
+      ],
+      "takeaway": "The first read returns '17\\n'. The second returns only '42\\n'. An import can consume input even if it prints nothing."
+    },
+    {
+      "title": "A blank line can contain characters",
+      "body": "A line from a text stream can include a newline or spaces. Compare these expressions in Python. strip() removes surrounding whitespace and returns a string.",
+      "table": [
+        [
+          "line",
+          "len(line)",
+          "repr(line.strip())"
+        ],
+        [
+          "'\\t \\n'",
+          "3",
+          "''"
+        ],
+        [
+            "'\\t0\\n'",
+            "3",
+          "'0'"
+        ],
+        [
+          "' stop '",
+          "6",
+          "'stop'"
+        ]
+      ],
+      "takeaway": "The string '0' has one character. A line containing it carries data."
+    },
+    {
+      "title": "Two ways to check your module",
+      "body": "Suppose a stream contains the four lines below. For exercise 09, plan one check that imports the module and a separate check that runs it as a command.",
+      "code": [
+        "lines = [\" 12\\n\", \"\\t\\n\", \"0\\n\", \"final\"]"
+      ],
+      "takeaway": "What exact output should the command print? How could a caller prove that importing left all four lines unread?"
+    }
+  ]
+}

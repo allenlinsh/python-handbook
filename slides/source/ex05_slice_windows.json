@@ -1,0 +1,41 @@
+{
+  "title": "Slice boundaries",
+  "slides": [
+    {
+      "title": "Which letters will Python take?",
+      "body": "Imagine cutting three letters out of MARIGOLD. A slice gives Python the two ends of the cut. Predict the output of each line.",
+      "code": ["word = 'MARIGOLD'", "print(word[3])", "print(word[3:6])", "print(word[6:6])"],
+      "takeaway": "Does the letter at position 6 appear in any of these results?"
+    },
+    {
+      "title": "The stop position is the first one left out",
+      "body": "Index 3 holds I. The slice [3:6] takes positions 3, 4 and 5, giving IGO. Starting and stopping at 6 takes zero letters, so the third print produces a blank line.",
+      "table": [["Position", "Letter", "Included in [3:6]?"], ["3", "I", "Yes"], ["4", "G", "Yes"], ["5", "O", "Yes"], ["6", "L", "No. This is the stop."]],
+      "takeaway": "To include the letter at position 6, put the stop after that letter."
+    },
+    {
+      "title": "A negative boundary counts from the end",
+      "body": "A label starts at position 0. A planned crop starts two places earlier. Predict how Python interprets the first expression, then compare it with a crop that starts at the left edge.",
+      "code": ["label = 'ORBIT'", "print(repr(label[-2:2]))", "print(repr(label[0:2]))", "print(repr(label[3:99]))"],
+      "takeaway": "The outputs are '', 'OR' and 'IT'. In the first slice, -2 means position 3, already past the stop."
+    },
+    {
+      "title": "A list slice gives you a separate list",
+      "body": "A ticket printer splits a roll of ticket numbers into strips. Assigning to an entry on a strip changes that strip. Try predicting both lists before you run the code.",
+      "code": ["roll = [41, 53, 67, 79]", "strip = roll[1:3]", "strip[0] = 88", "print(strip)", "print(roll)"],
+      "takeaway": "The strip contains [88, 67]. The roll still contains [41, 53, 67, 79]."
+    },
+    {
+      "title": "One item or a sequence of one?",
+      "body": "A student uses indexing to extract exactly one item. Try a one-item slice on three sequence types and compare the type of each result.",
+      "code": ["for sequence in ('MOSS', (14, 26, 38), [14, 26, 38]):", "    print(sequence[1], sequence[1:2])"],
+      "takeaway": "Indexing the tuple gives 26. Slicing it gives (26,), a tuple with one element."
+    },
+    {
+      "title": "A marked position at the edge",
+      "body": "A display marks one position in the tuple (15, 24, 39, 48, 57). For each valid request, write the positions and the expected tuple. For each invalid request, choose the exception from the exercise.",
+      "table": [["Marked index", "Neighbors on each side"], ["4", "2"], ["2", "0"], ["-1", "2"], ["2", "-3"]],
+      "takeaway": "Which input must identify an existing item even when Python itself would accept a slice?"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "title": "Tracking recent use in a cache",
+  "slides": [
+    {
+      "title": "Which recording leaves memory?",
+      "body": "An audio editor can hold three recordings in memory. When a new recording needs space, it removes the one used least recently. Reading a stored recording counts as a use.",
+      "table": [
+        [
+          "Initial load order",
+          "What the editor does next"
+        ],
+        [
+          "Rain, Bell, Wind",
+          "Plays Rain"
+        ],
+        [
+          "",
+          "Tries to play an absent track, Surf"
+        ],
+        [
+          "",
+          "Loads Horn"
+        ]
+      ],
+      "takeaway": "Before Horn loads, rank the stored recordings from least to most recently used. Which one leaves?"
+    },
+    {
+      "title": "A successful read changes the order",
+      "body": "Use the leftmost position for the least recently used recording. A failed request has no effect on this order.",
+      "table": [
+        [
+          "Just after",
+          "Oldest use first",
+          "Recording removed"
+        ],
+        [
+          "Loading the original three",
+          "Rain, Bell, Wind",
+          "None"
+        ],
+        [
+          "Playing Rain",
+          "Bell, Wind, Rain",
+          "None"
+        ],
+        [
+          "Looking for Surf",
+          "Bell, Wind, Rain",
+          "None"
+        ],
+        [
+          "Loading Horn",
+          "Wind, Rain, Horn",
+          "Bell"
+        ]
+      ],
+      "takeaway": "Bell leaves even though Rain entered memory first. The later play makes Rain more recent."
+    },
+    {
+      "title": "Python preserves insertion order",
+      "body": "A dictionary lookup returns a value. Python also lets you inspect the order of its keys. Predict the two lists printed below.",
+      "code": [
+        "levels = {\"mix\": 18, \"voice\": 24, \"strings\": 35}",
+        "print(list(levels))",
+        "volume = levels[\"mix\"]",
+        "levels[\"voice\"] = 28",
+        "print(list(levels))"
+      ],
+      "takeaway": "Both lists show mix, voice, strings. If accesses must change the order, your program needs to record them."
+    },
+    {
+      "title": "Moving an existing item to the end",
+      "body": "A rehearsal playlist moves a requested track to the end. Here the track already exists. Trace the two list operations and watch what happens to the length.",
+      "code": [
+        "playlist = [\"bells\", \"harbor\", \"rain\"]",
+        "playlist.remove(\"harbor\")",
+        "playlist.append(\"harbor\")",
+        "print(playlist)"
+      ],
+      "takeaway": "The result is ['bells', 'rain', 'harbor']. Which operation on a cache would leave this order alone?"
+    },
+    {
+      "title": "An overwrite uses the same slot",
+      "body": "Suppose a three-slot cache holds tracks in the order Wind, Rain, Horn, oldest first. The editor replaces Rain's volume with 73, then adds Drum. Follow the size and order separately.",
+      "table": [
+        [
+          "Action",
+          "Oldest use first",
+          "Occupancy"
+        ],
+        [
+          "Initial state",
+          "Wind, Rain, Horn",
+          "3"
+        ],
+        [
+          "Set Rain to 73",
+          "Wind, Horn, Rain",
+          "3"
+        ],
+        [
+          "Add Drum",
+          "Horn, Rain, Drum",
+          "3"
+        ]
+      ],
+      "takeaway": "The overwrite makes Rain recent. Drum needs a new slot, so it removes Wind."
+    },
+    {
+      "title": "A stored zero is a successful read",
+      "body": "A silent track has a valid stored volume of zero. Compare looking up a missing track with looking up the silent one. Both outcomes count as false in an if condition.",
+      "code": [
+        "levels = {\"solo\": 0}",
+        "print(\"solo\" in levels, levels.get(\"solo\"))",
+        "print(\"duet\" in levels, levels.get(\"duet\"))"
+      ],
+      "takeaway": "The prints give True 0 and False None. Only the first read should update recent use."
+    },
+    {
+      "title": "Two logs for a new trace",
+      "body": "For replay_cache, try a fresh cache with two slots. Keep one list of read results and a separate list of keys removed to make room. Predict both before running your implementation.",
+      "table": [
+        [
+          "In order",
+          "Operation"
+        ],
+        [
+          "1 and 2",
+          "Store harp = 61, then flute = 83"
+        ],
+        [
+          "3",
+          "Overwrite harp with 95"
+        ],
+        [
+          "4",
+          "Read the absent cello"
+        ],
+        [
+          "5 and 6",
+          "Store drum = 72, then read flute"
+        ]
+      ],
+      "takeaway": "Which operation first removes a key? What should a fresh cache do with a first read of harp?"
+    }
+  ]
+}

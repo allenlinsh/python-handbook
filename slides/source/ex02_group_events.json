@@ -1,0 +1,132 @@
+{
+  "title": "Grouping records in arrival order",
+  "slides": [
+    {
+      "title": "Who checked in first?",
+      "body": "At a workshop, this sequence records the room entered by each arriving guest. A host wants one tally for each room, displayed in the order the rooms first received a guest.",
+      "code": [
+        "visits = [\"loft\", \"den\", \"loft\", \"lab\", \"den\"]"
+      ],
+      "takeaway": "Predict the room order and the final count for each. What changes if the last guest visits the loft?"
+    },
+    {
+      "title": "Updating a count keeps its place",
+      "body": "A dictionary remembers when each key first appeared. Assigning another value to an existing key leaves that key in its original position.",
+      "table": [
+        [
+          "Arrival",
+          "Room order so far",
+          "Counts in that order"
+        ],
+        [
+          "loft",
+          "loft",
+          "1"
+        ],
+        [
+          "den",
+          "loft, den",
+          "1, 1"
+        ],
+        [
+          "loft",
+          "loft, den",
+          "2, 1"
+        ],
+        [
+          "lab",
+          "loft, den, lab",
+          "2, 1, 1"
+        ],
+        [
+          "den",
+          "loft, den, lab",
+          "2, 2, 1"
+        ]
+      ],
+      "takeaway": "If the last guest visits the loft instead, the order stays the same and the counts become 3, 1, 1."
+    },
+    {
+      "title": "Membership depends on the group",
+      "body": "Two rooms issue numbered badges independently. Badge 46 can belong to both rooms. Compare the same lookup in two different sets. A set records which values belong to it.",
+      "code": [
+        "loft_badges = {46, 81}",
+        "den_badges = {59}",
+        "print(46 in loft_badges, 46 in den_badges)",
+        "den_badges.add(46)",
+        "den_badges.add(46)",
+        "print(len(den_badges))"
+      ],
+      "takeaway": "The lookup prints True False. Adding 46 twice leaves the den with two distinct badges."
+    },
+    {
+      "title": "Membership and arrival order answer different questions",
+      "body": "Someone scanned three badges at one desk. A supervisor needs both the first arrival and a check for a repeated badge. Choose the evidence each question requires.",
+      "table": [
+        [
+          "Scan history",
+          "A membership question",
+          "An order question"
+        ],
+        [
+          "81, 46, 81",
+          "Did 46 appear? Yes.",
+          "Which badge appeared first? 81."
+        ],
+        [
+          "46, 81, 81",
+          "Did 46 appear? Yes.",
+          "Which badge appeared first? 46."
+        ]
+      ],
+      "takeaway": "Both histories have the same set of badges. A list can preserve the first appearance of each."
+    },
+    {
+      "title": "An iterator remembers its position",
+      "body": "Passing over a stream to discover the rooms consumes its records. Here, both list calls receive the very same iterator.",
+      "code": [
+        "doors = iter([\"annex\", \"studio\", \"annex\"])",
+        "print(list(doors))",
+        "print(list(doors))"
+      ],
+      "takeaway": "The second print gives []. Decide what you must record while you can still read each item."
+    },
+    {
+      "title": "A badge that returns later",
+      "body": "Use the five arrivals below to design an example for group_events. Sketch the dictionary you expect before choosing how to build it.",
+      "table": [
+        [
+          "Arrival",
+          "Workspace",
+          "Event ID"
+        ],
+        [
+          "1",
+          "vault",
+          "K"
+        ],
+        [
+          "2",
+          "porch",
+          "K"
+        ],
+        [
+          "3",
+          "vault",
+          "F"
+        ],
+        [
+          "4",
+          "porch",
+          "N"
+        ],
+        [
+          "5",
+          "vault",
+          "K"
+        ]
+      ],
+      "takeaway": "Which workspace appears first? Which occurrence of K changes nothing? Could a single set of event IDs explain both?"
+    }
+  ]
+}

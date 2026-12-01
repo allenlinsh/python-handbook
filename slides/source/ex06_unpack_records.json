@@ -1,0 +1,111 @@
+{
+  "title": "Unpacking an iterable",
+  "slides": [
+    {
+      "title": "Who receives the last stamp?",
+      "body": "A route card lists the stamps collected before arrival and the final stamp. Unpacking assigns items from an iterable to names. Predict the two printed values and the type of earlier.",
+      "code": [
+        "card = ('pier', 'ridge', 'ridge', 'cove')",
+        "*earlier, arrival = card",
+        "print(earlier)",
+        "print(arrival)"
+      ],
+      "takeaway": "Where do the two occurrences of ridge end up?"
+    },
+    {
+      "title": "A starred name collects the remaining items",
+      "body": "The final name takes the last item. The starred name receives a list in input order, including repeated items. This assignment requires at least one stamp.",
+      "table": [
+        [
+          "Route card",
+          "earlier",
+          "arrival"
+        ],
+        [
+          "pier, ridge, ridge, cove",
+          "['pier', 'ridge', 'ridge']",
+          "'cove'"
+        ],
+        [
+          "cove",
+          "[]",
+          "'cove'"
+        ],
+        [
+          "empty",
+          "ValueError",
+          "No assignment"
+        ]
+      ],
+      "takeaway": "Count the names without a star to find the minimum number of items the assignment needs."
+    },
+    {
+      "title": "The star can also sit between two names",
+      "body": "A lighting cue starts with a room name and ends with a duration. Some cues have color names between them. Trace where each item goes.",
+      "code": [
+        "cue = ('hall', 'amber', 'blue', 18)",
+        "room, *colors, seconds = cue",
+        "print(room, colors, seconds)"
+      ],
+      "takeaway": "The result is hall, ['amber', 'blue'] and 18. Unpacking preserves the integer and each string."
+    },
+    {
+      "title": "An iterator remembers what it has yielded",
+      "body": "An iterator supplies successive items to next(). A previous read changes what a later unpacking sees. Predict each print.",
+      "code": [
+        "cards = iter(['maple', 'birch', 'cedar'])",
+        "print(next(cards))",
+        "early, late = cards",
+        "print(early, late)",
+        "print(list(cards))"
+      ],
+      "takeaway": "The first read takes maple. Unpacking takes birch and cedar. The final list is empty."
+    },
+    {
+      "title": "A present value can be empty",
+      "body": "A two-field sign contains a caption and its display time. An empty caption or a zero duration still occupies a position. Compare the outcomes of unpacking into exactly two names.",
+      "table": [
+        [
+          "Input",
+          "Outcome"
+        ],
+        [
+          "('', 0)",
+          "caption is '' and duration is 0"
+        ],
+        [
+          "('north',)",
+          "ValueError: one item for two names"
+        ],
+        [
+          "('north', 11, 16)",
+          "ValueError: three items for two names"
+        ]
+      ],
+      "takeaway": "What changes about the length requirement when you add a starred name?"
+    },
+    {
+      "title": "A fresh record with optional fields",
+      "body": "A parcel contains an ID and a weight, followed by any handling labels. Predict the result or exception for each input before you open the exercise.",
+      "table": [
+        [
+          "Input passed as an iterator",
+          "Question"
+        ],
+        [
+          "('P17', 0)",
+          "What type holds the handling labels?"
+        ],
+        [
+          "('P42', 12, 'dry', 'dry')",
+          "How many labels should arrive?"
+        ],
+        [
+          "('P81',)",
+          "Which required position is missing?"
+        ]
+      ],
+      "takeaway": "How could you tell whether inspecting the input once had already consumed a field?"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "title": "Reading quoted CSV records",
+  "slides": [
+    {
+      "title": "How many rooms does this file list?",
+      "body": "CSV stores a record as a sequence of fields. A comma usually separates fields. Inside double quotes, a comma or a line break belongs to the field.",
+      "takeaway": "The first line names the columns. Predict the number of rooms and the exact name in the final record.",
+      "table": [
+        [
+          "Physical line",
+          "Text in file"
+        ],
+        [
+          "1",
+          "wing,room"
+        ],
+        [
+          "2",
+          "51,\"Porch,"
+        ],
+        [
+          "3",
+          "West\""
+        ],
+        [
+          "4",
+          "84,\"The \"\"Blue\"\" Room\""
+        ]
+      ]
+    },
+    {
+      "title": "One room spans two physical lines",
+      "body": "The quote before Porch starts a field. It stays open through the line break and closes after West. Inside a quoted field, a pair of double quotes represents one literal double quote.",
+      "table": [
+        [
+          "Record",
+          "Physical lines",
+          "Parsed fields"
+        ],
+        [
+          "1",
+          "1",
+          "['wing', 'room']"
+        ],
+        [
+          "2",
+          "2 and 3",
+          "['51', 'Porch,\\nWest']"
+        ],
+        [
+          "3",
+          "4",
+          "['84', 'The \"Blue\" Room']"
+        ]
+      ],
+      "takeaway": "Two data records describe two rooms. A loop over raw lines would count three data lines."
+    },
+    {
+      "title": "A CSV reader returns strings",
+      "body": "StringIO makes a string behave like an open text file. csv.reader reads fields according to the quoting rules. Predict what happens to the leading zeros in the shelf code.",
+      "code": [
+        "import csv",
+        "from io import StringIO",
+        "",
+        "catalog = StringIO('shelf,title\\n0019,\"Ice, Salt\"\\n')",
+        "for record in csv.reader(catalog):",
+        "    print(record)"
+      ],
+      "takeaway": "The second list is ['0019', 'Ice, Salt']. A field keeps its spelling until you convert it."
+    },
+    {
+      "title": "A header identifies each column",
+      "body": "A crate log accepts exactly the columns code and kilos, in either order. Use the header to explain the meaning of each field before converting a weight to a number.",
+      "table": [
+        [
+          "Header",
+          "Data row",
+          "Interpretation"
+        ],
+        [
+          "kilos,code",
+          "8,0041",
+          "Weight 8, code 0041"
+        ],
+        [
+          "code,kilos",
+          "0041,8",
+          "Same crate and weight"
+        ],
+        [
+          "code,code",
+          "0041,8",
+          "Missing kilos"
+        ],
+        [
+          "code,kilos,note",
+          "0041,8,full",
+          "Unexpected third column"
+        ]
+      ],
+      "takeaway": "A valid header with zero data rows still describes a table. An empty file has no header to inspect."
+    },
+    {
+      "title": "An error belongs to a record",
+      "body": "This manifest requires a label and a nonnegative integer quantity. The first label contains a newline. The second quantity is negative. Which record should a validation error identify?",
+      "code": [
+        "import csv",
+        "from io import StringIO",
+        "",
+        "text = 'label,qty\\n\"fresh\\nherbs\",7\\nbeans,-4\\n'",
+        "for number, fields in enumerate(csv.reader(StringIO(text)), start=1):",
+        "    print(number, fields)"
+      ],
+      "takeaway": "Beans is record 3 on physical line 4. Both its fields parse as strings before the quantity rule rejects it."
+    },
+    {
+      "title": "Which record needs a correction?",
+      "body": "A stamp catalog accepts exactly the columns quantity and serial. A serial must contain at least one character and keeps its original spelling. Each quantity must be a nonnegative integer. Read this sample as CSV text.",
+      "code": [
+        "paper = '''quantity,serial",
+        "6,0038",
+        "0,\"Pier, 6\"",
+        "0,\"glass",
+        "case\"",
+        "5,'''",
+        "print(paper)"
+      ],
+      "takeaway": "Which rows are valid, what values do they represent, and which record number belongs in the first error?"
+    }
+  ]
+}

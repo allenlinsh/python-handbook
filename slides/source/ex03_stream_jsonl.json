@@ -1,0 +1,145 @@
+{
+  "title": "Reading a stream one batch at a time",
+  "slides": [
+    {
+      "title": "When does this generator print?",
+      "body": "A function containing yield returns a generator. Each call to next asks it for one value. Predict the order of the three printed lines, including the print inside the function.",
+      "code": [
+        "def readings():",
+        "    yield 17",
+        "    print(\"resume\")",
+        "    yield 29",
+        "samples = readings()",
+        "print(next(samples))",
+        "print(next(samples))"
+      ],
+      "takeaway": "Does assigning samples print anything? At which statement does the first call to next pause?"
+    },
+    {
+      "title": "Execution pauses at each yield",
+      "body": "Calling readings() creates the generator. The first next starts its body. Reaching yield hands a value to the caller and saves the position. The following next resumes just after that yield.",
+      "table": [
+        [
+          "Caller action",
+          "What happens inside",
+          "Printed so far"
+        ],
+        [
+          "Create samples",
+          "No body statements run",
+          "Nothing"
+        ],
+        [
+          "Print the first next(samples)",
+          "Start the body and yield 17",
+          "17"
+        ],
+        [
+          "Print the second next(samples)",
+          "Print resume, then yield 29",
+          "17, resume, 29"
+        ],
+        [
+          "Call next(samples) again",
+          "Reach the end of the function",
+          "No new output"
+        ]
+      ],
+      "takeaway": "That last call raises StopIteration. A for loop uses this signal to stop."
+    },
+    {
+      "title": "Which JSON values become dictionaries?",
+      "body": "JSON Lines stores one JSON value per line. This exercise accepts only objects, which the Python decoder represents as dictionaries. Inspect three valid JSON texts before considering a broken one.",
+      "code": [
+        "import json",
+        "for raw in ('{\"speed\": 48}', '[48]', 'null'):",
+        "    value = json.loads(raw)",
+        "    print(type(value).__name__)"
+      ],
+      "takeaway": "This prints dict, list and NoneType. Blank or malformed JSON raises JSONDecodeError, a subclass of ValueError."
+    },
+    {
+      "title": "How far may one request read?",
+      "body": "A meter supplies six readings, 41 through 46. A technician wants a group of four at a time. Trace how many readings the technician needs for each request.",
+      "table": [
+        [
+          "Request",
+          "Values handed over",
+          "What the source has consumed"
+        ],
+        [
+          "Before any group",
+          "None",
+          "Nothing"
+        ],
+        [
+          "First group",
+          "41, 42, 43, 44",
+          "Four readings. 45 is still unread."
+        ],
+        [
+          "Second group",
+          "45, 46",
+          "Six readings, then the end of input."
+        ],
+        [
+          "Third request",
+          "No group",
+          "The input is exhausted."
+        ]
+      ],
+      "takeaway": "The first group is ready immediately after 44. Finding the partial group's end requires checking for another reading."
+    },
+    {
+      "title": "A yielded list is still the same object",
+      "body": "A device shares its current readings with a viewer. Predict what the viewer sees after the device clears its list. Then run the snippet.",
+      "code": [
+        "device = [53, 57, 62]",
+        "viewer = device",
+        "device.clear()",
+        "print(viewer)"
+      ],
+      "takeaway": "The viewer prints []. If a caller keeps an earlier batch, which later operations could accidentally change it?"
+    },
+    {
+      "title": "Whose line number is this?",
+      "body": "A counter that spans the input gives each record a location. enumerate starts at the number you choose. Here a damaged temperature reading needs an error that identifies its row.",
+      "code": [
+        "for number, text in enumerate([\"16\", \"cold\", \"23\"], start=1):",
+        "    try:",
+        "        degrees = int(text)",
+        "    except ValueError as error:",
+        "        raise ValueError(f\"row {number}: {text!r}\") from error",
+        "    print(degrees)"
+      ],
+      "takeaway": "This prints 16, then raises ValueError with row 2 and 'cold'. A caller reading groups needs a location across the whole stream."
+    },
+    {
+      "title": "What happens on the next request?",
+      "body": "For each input, predict the result of each request to read_batches. Track how many lines the source has supplied when a list or an exception reaches the caller.",
+      "table": [
+        [
+          "Input",
+          "Requested size"
+        ],
+        [
+          "No lines",
+          "3"
+        ],
+        [
+          "Four valid objects",
+          "4"
+        ],
+        [
+          "Six valid objects followed by a blank line",
+          "3"
+        ],
+        [
+          "No lines",
+          "0"
+        ]
+      ],
+      "takeaway": "Which request first discovers bad input? When would an extra empty batch violate your predictions?"
+    }
+  ]
+}

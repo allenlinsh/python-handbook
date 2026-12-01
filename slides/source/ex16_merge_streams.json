@@ -1,0 +1,152 @@
+{
+  "title": "Reading two sorted streams",
+  "slides": [
+    {
+      "title": "Which ferry bulletin can go first?",
+      "body": "Two piers send bulletins in nondecreasing minute order. A receiver can see only the next unread bulletin from each pier. For this example, South has priority when minutes tie.",
+      "takeaway": "Can you choose the first bulletin without asking either pier for its second one?",
+      "table": [
+        [
+          "Pier",
+          "Visible minute",
+          "Visible label"
+        ],
+        [
+          "North",
+          "14",
+          "ferry"
+        ],
+        [
+          "South",
+          "17",
+          "wind"
+        ]
+      ]
+    },
+    {
+      "title": "What the visible records prove",
+      "body": "North's 14 can go first. Every later South minute is at least 17. After emitting North's record, the receiver learns that North's next minute is 21. South's 17 is still waiting.",
+      "takeaway": "A sorted stream gives a lower bound on unseen minutes. That bound makes an early decision possible.",
+      "table": [
+        [
+          "Next North",
+          "Next South",
+          "Emit"
+        ],
+        [
+          "14 ferry",
+          "17 wind",
+          "14 ferry"
+        ],
+        [
+          "21 birch",
+          "17 wind",
+          "17 wind"
+        ],
+        [
+          "21 birch",
+          "21 zulu",
+          "21 zulu"
+        ]
+      ]
+    },
+    {
+      "title": "A tie has its own ordering rule",
+      "body": "At minute 21, North has two bulletins and South has one. Python compares (minute, label) pairs from left to right. Comparing the labels can change both the chosen pier and the order within it.",
+      "takeaway": "Which record should arrive first here? Which one would arrive first if the labels decided the tie?",
+      "table": [
+        [
+          "At minute 21",
+          "Labels"
+        ],
+        [
+          "North arrival order",
+          "birch, amber"
+        ],
+        [
+          "South arrival order",
+          "zulu"
+        ],
+        [
+          "South-priority output",
+          "zulu, birch, amber"
+        ],
+        [
+          "Alphabetical output",
+          "amber, birch, zulu"
+        ]
+      ]
+    },
+    {
+      "title": "When does a generator read?",
+      "body": "Calling a generator function creates an iterator. Its body starts on the first next() call, pauses at yield, and resumes on the following call. Predict exactly when the message appears.",
+      "takeaway": "Creating stream prints nothing. next(stream) prints reading pier before the outer print writes 32.",
+      "code": [
+        "def pier():",
+        "    print(\"reading pier\")",
+        "    yield 32",
+        "    yield 39",
+        "stream = pier()",
+        "print(next(stream))"
+      ]
+    },
+    {
+      "title": "Counting unread records in memory",
+      "body": "Count each record as read when the receiver takes it from a pier. Count it as emitted when the caller receives it. The difference measures the records from that pier still waiting inside the receiver.",
+      "takeaway": "At the last row, South already has a waiting record. What would another read from South do to the count?",
+      "table": [
+        [
+          "After",
+          "North read / emitted",
+          "South read / emitted"
+        ],
+        [
+          "Create receiver",
+          "0 / 0",
+          "0 / 0"
+        ],
+        [
+          "Inspect one from each",
+          "1 / 0",
+          "1 / 0"
+        ],
+        [
+          "Caller receives North's first",
+          "1 / 1",
+          "1 / 0"
+        ]
+      ]
+    },
+    {
+      "title": "A stream can end before its neighbor",
+      "body": "next(iterator, default) returns the default if no item remains. A distinct object can mark the end even when a real item has the value zero. This example reads one finite stream.",
+      "takeaway": "The first comparison prints True for a real zero. The next two comparisons print True for the end marker.",
+      "code": [
+        "end = object()",
+        "minutes = iter([0])",
+        "print(next(minutes, end) == 0)",
+        "print(next(minutes, end) is end)",
+        "print(next(minutes, end) is end)"
+      ]
+    },
+    {
+      "title": "A receiver that stops after three calls",
+      "body": "This time North wins ties. Below are the schedules an observer knows in advance. The receiver discovers records one at a time. Trace three next() calls, then consider what happens when North ends.",
+      "takeaway": "Which records can still be unread after the third output? How would you test this with a source that never ends?",
+      "table": [
+        [
+          "Pier",
+          "Minute and label in arrival order"
+        ],
+        [
+          "North",
+          "36 kite, 36 ibis"
+        ],
+        [
+          "South",
+          "33 seal, 36 ash, 41 gull"
+        ]
+      ]
+    }
+  ]
+}

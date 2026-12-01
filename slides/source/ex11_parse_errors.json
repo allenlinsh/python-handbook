@@ -1,0 +1,119 @@
+{
+  "title": "Locating a parse error",
+  "slides": [
+    {
+      "title": "Which reading causes the failure?",
+      "body": "A sensor file records whole degrees. Convert these strings in order. Predict the values printed before the first error and which item Python never reaches.",
+      "code": [
+        "readings = [\" +08\\n\", \"-11\", \"7.5\", \"14\"]",
+        "for text in readings:",
+        "    print(int(text))"
+      ],
+      "takeaway": "If someone had to correct the file, what information would you want in the error message?"
+    },
+    {
+      "title": "Number each item as you read it",
+      "body": "Python prints 8 and -11. int() then raises ValueError on '7.5'. enumerate(readings, start=1) pairs each item with its position. It can number a stream as you read it.",
+      "table": [
+        [
+          "Position",
+          "Original text",
+          "Outcome"
+        ],
+        [
+          "1",
+          "' +08\\n'",
+          "8"
+        ],
+        [
+          "2",
+          "'-11'",
+          "-11"
+        ],
+        [
+          "3",
+          "'7.5'",
+          "ValueError"
+        ],
+        [
+          "4",
+          "'14'",
+          "Never requested by the loop"
+        ]
+      ],
+      "takeaway": "The number 3 identifies the item. The original text explains what the person editing the file needs to change."
+    },
+    {
+      "title": "One error can explain another",
+      "body": "A failed lookup below raises KeyError. The caller needs to know which crate has an unknown label. The words raise ... from ... attach the lookup error as the explicit cause of a new exception.",
+      "code": [
+        "labels = {\"O\": \"oak\"}",
+        "try:",
+        "    tree = labels[\"Z\"]",
+        "except KeyError as cause:",
+        "    raise ValueError(\"crate 6 has unknown label Z\") from cause"
+      ],
+      "takeaway": "A caller catching the ValueError can inspect its __cause__ to recover the original KeyError."
+    },
+    {
+      "title": "Two operations can raise ValueError",
+      "body": "A data source can fail before it returns its next item. Create this iterator, then call next(items) twice. Notice which operation raises the second time.",
+      "code": [
+        "def samples():",
+        "    yield \"21\"",
+        "    raise ValueError(\"sensor offline\")",
+        "",
+        "items = samples()",
+        "print(next(items))",
+        "print(next(items))"
+      ],
+      "takeaway": "The second next() raises before any string reaches a converter. A try block around the entire loop would catch both kinds of failure."
+    },
+    {
+      "title": "The first failure ends the read",
+      "body": "A parser has seen one valid line. Its next input is just a tab. Calling int() on a blank line raises ValueError. The following line would trigger another sensor read.",
+      "table": [
+        [
+          "Event",
+          "What the parser can know"
+        ],
+        [
+          "Input yields '16'",
+          "Line 1 converts to 16."
+        ],
+        [
+          "Input yields '\\t'",
+          "Line 2 exists but has no integer."
+        ],
+        [
+          "Parser raises its line error",
+          "The caller can inspect the cause."
+        ],
+        [
+          "Input would yield '93'",
+          "This read should never happen."
+        ]
+      ],
+      "takeaway": "An assertion about the error message alone cannot detect an unnecessary third read."
+    },
+    {
+      "title": "Design two tests with different failures",
+      "body": "For exercise 11, compare a bad reading with a broken source. Write down which exception should reach the caller in each case and what evidence you would check.",
+      "table": [
+        [
+          "Input",
+          "What goes wrong?"
+        ],
+        [
+          "['+23', '', '19']",
+          "The second string has no integer."
+        ],
+        [
+          "An iterator yields '23', then raises ValueError('lost connection').",
+          "The second string never arrives."
+        ]
+      ],
+      "takeaway": "Which case needs a line number? In which case could you test that the caller received the exact same exception object?"
+    }
+  ]
+}

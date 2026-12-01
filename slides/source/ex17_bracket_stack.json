@@ -1,0 +1,134 @@
+{
+  "title": "Stacks and nested operations",
+  "slides": [
+    {
+      "title": "Which operation can finish next?",
+      "body": "An audio editor records when each effect starts and finishes. A second effect can start while the first is active. The editor must finish the inner effect before it can finish the outer one.",
+      "table": [
+        [
+          "Record",
+          "Event"
+        ],
+        [
+          "31",
+          "Start echo"
+        ],
+        [
+          "32",
+          "Start filter"
+        ],
+        [
+          "33",
+          "Finish echo"
+        ],
+        [
+          "34",
+          "Finish filter"
+        ]
+      ],
+      "takeaway": "Each name starts and finishes once. At which record would you stop trusting this log?"
+    },
+    {
+      "title": "The most recent start closes first",
+      "body": "A stack keeps unfinished items in order. The last item added is the first one you can remove. Below, the rightmost item is the most recent start.",
+      "table": [
+        [
+          "Record",
+          "Unfinished effects before",
+          "What the event permits"
+        ],
+        [
+          "31",
+          "[]",
+          "Start echo."
+        ],
+        [
+          "32",
+          "[echo]",
+          "Start filter inside echo."
+        ],
+        [
+          "33",
+          "[echo, filter]",
+          "Only filter can finish here."
+        ]
+      ],
+      "takeaway": "The first conflict occurs at record 33. A later finish cannot repair the order."
+    },
+    {
+      "title": "Reading and removing the top item",
+      "body": "A Python list can hold a stack. Index -1 reads the last item. pop() removes that item and returns it. Predict the last print before running these lines.",
+      "code": [
+        "layers = [\"drums\", \"snare\"]",
+        "layers.append(\"brush\")",
+        "print(layers[-1])",
+        "finished = layers.pop()",
+        "print(finished, layers)"
+      ],
+      "takeaway": "The last line prints brush and ['drums', 'snare']. Reading layers[-1] leaves the list intact."
+    },
+    {
+      "title": "What can remain at the end?",
+      "body": "The position of the first error tells you what went wrong. An unfinished operation becomes an error when the input ends.",
+      "table": [
+        [
+          "Log from an empty start",
+          "What remains",
+          "Result"
+        ],
+        [
+          "Finish chorus",
+          "[] before finish",
+          "No operation can finish."
+        ],
+        [
+          "Start chorus, end of input",
+          "[chorus]",
+          "Chorus still needs its finish."
+        ],
+        [
+          "Start chorus, finish chorus",
+          "[]",
+          "All operations finished."
+        ],
+        [
+          "Comment, end of input",
+          "[]",
+          "A comment changes no state."
+        ]
+      ],
+      "takeaway": "Using [-1] or pop() on an empty list raises IndexError. Decide what an empty stack means before inspecting its top."
+    },
+    {
+      "title": "Depth determines the storage",
+      "body": "Consider 40 effects with 40 matching finishes. Two valid recordings have the same length but use different amounts of memory for unfinished effects.",
+      "table": [
+        [
+          "Arrangement",
+          "Events read",
+          "Most effects open at once"
+        ],
+        [
+          "Start one, finish one, repeat",
+          "80",
+          "1"
+        ],
+        [
+          "Start all, then finish in reverse order",
+          "80",
+          "40"
+        ]
+      ],
+      "takeaway": "One pass examines each event once. The maximum number of open effects determines the largest stack."
+    },
+    {
+      "title": "From effect names to bracket types",
+      "body": "Work with this short piece of text on paper. The exercise treats quote marks and letters as ordinary characters. Trace only the characters that change the stack.",
+      "code": [
+        "sample = \"<{verb['}']}>\"",
+        "print(sample)"
+      ],
+      "takeaway": "Which character first conflicts with your stack? Which cases would distinguish a wrong closing type from an unfinished opening?"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "title": "Priority and arrival order",
+  "slides": [
+    {
+      "title": "Who gets the next instrument slot?",
+      "body": "A lab grants each free slot to the waiting request with the smallest priority number. When numbers match, the earlier request gets the slot. Each arrival happens before the next row.",
+      "table": [
+        [
+          "Order",
+          "Event",
+          "Priority"
+        ],
+        [
+          "1",
+          "Quartz arrives",
+          "8"
+        ],
+        [
+          "2",
+          "Opal arrives",
+          "4"
+        ],
+        [
+          "3",
+          "Pearl arrives",
+          "4"
+        ],
+        [
+          "4",
+          "A slot opens",
+          ""
+        ],
+        [
+          "5",
+          "Amber arrives",
+          "-3"
+        ]
+      ],
+      "takeaway": "Who gets the first slot? After Amber arrives, in what order do the three remaining requests run?"
+    },
+    {
+      "title": "Order among the requests still waiting",
+      "body": "A slot becomes final when it is granted. A later arrival can pass requests still waiting. In the trace, the leftmost request has the next claim.",
+      "table": [
+        [
+          "Event",
+          "Slot granted to",
+          "Waiting order afterward"
+        ],
+        [
+          "First slot",
+          "Opal",
+          "Pearl, Quartz"
+        ],
+        [
+          "Amber arrives",
+          "No grant",
+          "Amber, Pearl, Quartz"
+        ],
+        [
+          "Second slot",
+          "Amber",
+          "Pearl, Quartz"
+        ],
+        [
+          "Third slot",
+          "Pearl",
+          "Quartz"
+        ],
+        [
+          "Fourth slot",
+          "Quartz",
+          "Empty"
+        ]
+      ],
+      "takeaway": "Opal arrived before Pearl at priority 4. Amber joined too late for the first slot."
+    },
+    {
+      "title": "A heap exposes the smallest number",
+      "body": "A min-heap stores items so each parent compares no greater than its children. The smallest item sits at index zero. heapq restores this property after each insertion or removal.",
+      "code": [
+        "from heapq import heapify, heappop, heappush",
+        "scores = [18, 11, 26, 15]",
+        "heapify(scores)",
+        "heappush(scores, 13)",
+        "print(heappop(scores), scores[0])"
+      ],
+      "takeaway": "The first value is 11 and the new minimum is 13. Positions beyond the root need not be globally sorted."
+    },
+    {
+      "title": "What if the first fields are equal?",
+      "body": "Python compares tuples field by field. If two first fields compare equal, Python tries the next pair. A dictionary can carry request details, but Python gives dictionaries no less-than ordering.",
+      "code": [
+        "print((7, 42) < (7, 51))",
+        "left = {\"lab\": \"east\"}",
+        "right = {\"lab\": \"west\"}",
+        "print((7, left) < (7, right))"
+      ],
+      "takeaway": "The first print gives True. The second raises TypeError. Which fact about arrival order can Python compare even when the details are dictionaries?"
+    },
+    {
+      "title": "How much of a heap changes?",
+      "body": "Picture a heap as a binary tree filled one level at a time. An inserted item can move up through its ancestors. Removing the root can move its replacement down.",
+      "table": [
+        [
+          "Current heap",
+          "Height",
+          "Maximum levels down after a pop"
+        ],
+        [
+          "7 items across 3 full levels",
+          "2 edges",
+          "At most 2"
+        ],
+        [
+          "31 items across 5 full levels",
+          "4 edges",
+          "At most 4"
+        ],
+        [
+          "127 items across 7 full levels",
+          "6 edges",
+          "At most 6"
+        ]
+      ],
+      "takeaway": "A full tree with one more level holds twice as many items plus one. Heap operations follow a single route through those levels."
+    },
+    {
+      "title": "Two independent waiting lists",
+      "body": "A second lab owns its own queue. Use these events to design checks for tie order, empty removal and queue independence. Track the original objects so you can tell which request actually returned.",
+      "table": [
+        [
+          "Event",
+          "North lab",
+          "South lab"
+        ],
+        [
+          "Arrival",
+          "Blue card at 12",
+          ""
+        ],
+        [
+          "Arrival",
+          "Red card at 12",
+          "Green card at 5"
+        ],
+        [
+          "Grant one slot",
+          "Yes",
+          "Yes"
+        ],
+        [
+          "Arrival",
+          "Gold card at 2",
+          ""
+        ],
+        [
+          "Grant one slot",
+          "Yes",
+          "Yes"
+        ]
+      ],
+      "takeaway": "What should each grant return or raise? If both North cards hold equal dictionaries, how could you check which object came back?"
+    }
+  ]
+}
