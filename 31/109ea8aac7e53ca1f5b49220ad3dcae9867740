@@ -1,0 +1,16 @@
+README.md
+  h_606d960bac5d85 29,31
+extras/virtual-environments.md
+  h_606d960bac5d85 23,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "31109ea8aac7e53ca1f5b49220ad3dcae9867740",
+  "prompts": {},
+  "humans": {
+    "h_606d960bac5d85": {
+      "author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
