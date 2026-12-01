@@ -25,3 +25,7 @@ Fix the behavior and rerun `python3 practice.py`. It checks completed exercises 
 | 21–24 · Standard library and reporting | [21 Counters](exercises/ex21_counters.py), [22 CSV records](exercises/ex22_csv_records.py), [23 Argument parsing](exercises/ex23_argparse.py), [24 Run report](exercises/ex24_run_report.py) | Count observations, read quoted fields, validate command-line options, and report outcomes from paired runs. |
 
 Use `python3 practice.py --list` for file paths, `python3 practice.py 17` to revisit one exercise, or `python3 -m unittest discover -v` to run all the checks. Open the worked solution after your attempt. [Python tutorial](https://docs.python.org/3/tutorial/) · [Solutions](solutions/)
+
+## Supplementary
+
+Use the [interpreter reference](supplementary/interpreter.md) for the REPL, `python -m` and interpreter paths. Try the [environment setup lab](supplementary/virtual-environments.md) to install a pinned dependency from a clean checkout and verify which Python sees it.
