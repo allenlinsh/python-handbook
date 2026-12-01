@@ -1,0 +1,22 @@
+README.md
+  h_606d960bac5d85 28-31
+supplementary/check_environment.py
+  h_606d960bac5d85 1-19
+supplementary/interpreter.md
+  h_606d960bac5d85 1-19
+supplementary/requirements.txt
+  h_606d960bac5d85 1
+supplementary/virtual-environments.md
+  h_606d960bac5d85 1-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "06086194bd6b50b25b23f9737c6c30de82a386e3",
+  "prompts": {},
+  "humans": {
+    "h_606d960bac5d85": {
+      "author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
