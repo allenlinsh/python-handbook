@@ -11,6 +11,26 @@ EXERCISES = (
     "ex02_group_events",
     "ex03_stream_jsonl",
     "ex04_cache_trace",
+    "ex05_slice_windows",
+    "ex06_unpack_records",
+    "ex07_keyword_options",
+    "ex08_rank_results",
+    "ex09_importable_cli",
+    "ex10_text_files",
+    "ex11_parse_errors",
+    "ex12_managed_resource",
+    "ex13_instance_state",
+    "ex14_value_records",
+    "ex15_repeatable_iterable",
+    "ex16_merge_streams",
+    "ex17_bracket_stack",
+    "ex18_queue_paths",
+    "ex19_lower_bound",
+    "ex20_stable_priority_queue",
+    "ex21_counters",
+    "ex22_csv_records",
+    "ex23_argparse",
+    "ex24_run_report",
 )
 
 
@@ -46,7 +66,7 @@ def main():
             return 1
         print(f"Passed exercises/{name}.py")
     if args.number is None:
-        print("All four exercises pass. Try the cache exercise again from its tests.")
+        print(f"All {len(EXERCISES)} exercises pass.")
     return 0
 
 

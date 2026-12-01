@@ -1,0 +1,17 @@
+"""12 · Manage a resource
+
+Implement managed(open_resource) for use in a with statement. The argument is
+a zero-argument callable that returns an object with close(). Acquire the
+object on entry, give that same object to the with block, and close it once
+when the block exits, including when the block raises. Preserve the original
+exception if cleanup succeeds. If opening fails, propagate that error.
+
+Example: with managed(open_log) as log: log.write("ready")
+Predict when open_log and log.close run if write raises an exception.
+
+https://docs.python.org/3/library/contextlib.html#contextlib.contextmanager
+"""
+
+
+def managed(open_resource):
+    raise NotImplementedError("Acquire on entry and release on exit.")
