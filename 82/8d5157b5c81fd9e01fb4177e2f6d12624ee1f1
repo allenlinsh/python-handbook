@@ -1,0 +1,136 @@
+README.md
+  h_606d960bac5d85 3,7,10,14,16-18,20-25,27
+exercises/ex05_slice_windows.py
+  h_606d960bac5d85 1-18
+exercises/ex06_unpack_records.py
+  h_606d960bac5d85 1-17
+exercises/ex07_keyword_options.py
+  h_606d960bac5d85 1-17
+exercises/ex08_rank_results.py
+  h_606d960bac5d85 1-16
+exercises/ex09_importable_cli.py
+  h_606d960bac5d85 1-19
+exercises/ex10_text_files.py
+  h_606d960bac5d85 1-19
+exercises/ex11_parse_errors.py
+  h_606d960bac5d85 1-22
+exercises/ex12_managed_resource.py
+  h_606d960bac5d85 1-17
+exercises/ex13_instance_state.py
+  h_606d960bac5d85 1-25
+exercises/ex14_value_records.py
+  h_606d960bac5d85 1-18
+exercises/ex15_repeatable_iterable.py
+  h_606d960bac5d85 1-21
+exercises/ex16_merge_streams.py
+  h_606d960bac5d85 1-20
+exercises/ex17_bracket_stack.py
+  h_606d960bac5d85 1-17
+exercises/ex18_queue_paths.py
+  h_606d960bac5d85 1-18
+exercises/ex19_lower_bound.py
+  h_606d960bac5d85 1-18
+exercises/ex20_stable_priority_queue.py
+  h_606d960bac5d85 1-27
+exercises/ex21_counters.py
+  h_606d960bac5d85 1-16
+exercises/ex22_csv_records.py
+  h_606d960bac5d85 1-20
+exercises/ex23_argparse.py
+  h_606d960bac5d85 1-19
+exercises/ex24_run_report.py
+  h_606d960bac5d85 1-32
+practice.py
+  h_606d960bac5d85 14-33,69
+solutions/ex05_slice_windows.py
+  h_606d960bac5d85 1-10
+solutions/ex06_unpack_records.py
+  h_606d960bac5d85 1-6
+solutions/ex07_keyword_options.py
+  h_606d960bac5d85 1-12
+solutions/ex08_rank_results.py
+  h_606d960bac5d85 1-9
+solutions/ex09_importable_cli.py
+  h_606d960bac5d85 1-11
+solutions/ex10_text_files.py
+  h_606d960bac5d85 1-11
+solutions/ex11_parse_errors.py
+  h_606d960bac5d85 1-16
+solutions/ex12_managed_resource.py
+  h_606d960bac5d85 1-12
+solutions/ex13_instance_state.py
+  h_606d960bac5d85 1-12
+solutions/ex14_value_records.py
+  h_606d960bac5d85 1-9
+solutions/ex15_repeatable_iterable.py
+  h_606d960bac5d85 1-9
+solutions/ex16_merge_streams.py
+  h_606d960bac5d85 1-23
+solutions/ex17_bracket_stack.py
+  h_606d960bac5d85 1-13
+solutions/ex18_queue_paths.py
+  h_606d960bac5d85 1-22
+solutions/ex19_lower_bound.py
+  h_606d960bac5d85 1-12
+solutions/ex20_stable_priority_queue.py
+  h_606d960bac5d85 1-17
+solutions/ex21_counters.py
+  h_606d960bac5d85 1-9
+solutions/ex22_csv_records.py
+  h_606d960bac5d85 1-25
+solutions/ex23_argparse.py
+  h_606d960bac5d85 1-15
+solutions/ex24_run_report.py
+  h_606d960bac5d85 1-33
+tests/test_ex05_slice_windows.py
+  h_606d960bac5d85 1-32
+tests/test_ex06_unpack_records.py
+  h_606d960bac5d85 1-22
+tests/test_ex07_keyword_options.py
+  h_606d960bac5d85 1-28
+tests/test_ex08_rank_results.py
+  h_606d960bac5d85 1-28
+tests/test_ex09_importable_cli.py
+  h_606d960bac5d85 1-35
+tests/test_ex10_text_files.py
+  h_606d960bac5d85 1-33
+tests/test_ex11_parse_errors.py
+  h_606d960bac5d85 1-35
+tests/test_ex12_managed_resource.py
+  h_606d960bac5d85 1-35
+tests/test_ex13_instance_state.py
+  h_606d960bac5d85 1-33
+tests/test_ex14_value_records.py
+  h_606d960bac5d85 1-31
+tests/test_ex15_repeatable_iterable.py
+  h_606d960bac5d85 1-34
+tests/test_ex16_merge_streams.py
+  h_606d960bac5d85 1-45
+tests/test_ex17_bracket_stack.py
+  h_606d960bac5d85 1-24
+tests/test_ex18_queue_paths.py
+  h_606d960bac5d85 1-37
+tests/test_ex19_lower_bound.py
+  h_606d960bac5d85 1-47
+tests/test_ex20_stable_priority_queue.py
+  h_606d960bac5d85 1-38
+tests/test_ex21_counters.py
+  h_606d960bac5d85 1-20
+tests/test_ex22_csv_records.py
+  h_606d960bac5d85 1-26
+tests/test_ex23_argparse.py
+  h_606d960bac5d85 1-33
+tests/test_ex24_run_report.py
+  h_606d960bac5d85 1-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "828d5157b5c81fd9e01fb4177e2f6d12624ee1f1",
+  "prompts": {},
+  "humans": {
+    "h_606d960bac5d85": {
+      "author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
