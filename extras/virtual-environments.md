@@ -20,9 +20,9 @@ Predict what directory the first command will print. Then install the version in
 
 ```sh
 python -c 'import sys; print(sys.executable)'
-python -m pip install -r supplementary/requirements.txt
+python -m pip install -r extras/requirements.txt
 python -m wheel version
-python -m unittest -v supplementary.check_environment
+python -m unittest -v extras.check_environment
 ```
 
 You should see the interpreter inside `.venv/bin`, wheel version 0.45.1 and two passing tests. The tests check both the installed version and its location. To compare with your regular shell:

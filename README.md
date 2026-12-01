@@ -26,6 +26,6 @@ Fix the behavior and rerun `python3 practice.py`. It checks completed exercises 
 
 Use `python3 practice.py --list` for file paths, `python3 practice.py 17` to revisit one exercise, or `python3 -m unittest discover -v` to run all the checks. Open the worked solution after your attempt. [Python tutorial](https://docs.python.org/3/tutorial/) · [Solutions](solutions/)
 
-## Supplementary
+## Extras
 
-Use the [interpreter reference](supplementary/interpreter.md) for the REPL, `python -m` and interpreter paths. Try the [environment setup lab](supplementary/virtual-environments.md) to install a pinned dependency from a clean checkout and verify which Python sees it.
+Use the [interpreter reference](extras/interpreter.md) for the REPL, `python -m` and interpreter paths. Try the [environment setup lab](extras/virtual-environments.md) to install a pinned dependency from a clean checkout and verify which Python sees it.
