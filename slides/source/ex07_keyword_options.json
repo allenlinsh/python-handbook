@@ -1,41 +1,99 @@
 {
-  "title": "Named arguments and missing values",
+  "title": "Omitted and explicit arguments",
   "slides": [
     {
-      "title": "Can this function tell the calls apart?",
-      "body": "An editor lets you leave a caption alone or clear it explicitly. This function prints the value that reaches its body. Predict both lines.",
-      "code": ["def inspect_caption(caption=None):", "    print(repr(caption))", "", "inspect_caption()", "inspect_caption(caption=None)"],
-      "takeaway": "If both lines match, what information has the function lost?"
+      "title": "An omitted argument gets its default value",
+      "body": "In a function definition, volume=None sets a default. If a call omits volume, Python supplies None. Passing None explicitly gives the function the same value.",
+      "code": [
+        "def show_volume(volume=None):",
+        "    print(repr(volume))",
+        "",
+        "show_volume()             # None",
+        "show_volume(volume=None)  # None"
+      ],
+      "takeaway": "Once the function starts, these two calls are indistinguishable. That matters if omitting volume means keeping the saved setting."
     },
     {
-      "title": "A default can erase the distinction",
-      "body": "Both calls print None. Python fills in a missing argument with its default before the body runs. An editor needs a distinct representation for each instruction below.",
-      "table": [["Action", "Caption before", "Caption after"], ["Leave the field alone", "'Map'", "'Map'"], ["Clear the caption", "'Map'", "None"], ["Supply empty text", "'Map'", "''"]],
-      "takeaway": "An empty string has a meaning here. A check such as if caption skips it."
+      "title": "An empty value can be an intentional edit",
+      "body": "A settings editor must distinguish leaving a setting alone from assigning a value to it. Suppose the saved volume is 6. Each row starts from that same setting.",
+      "table": [
+        [
+          "Instruction",
+          "Volume after the edit"
+        ],
+        [
+          "Omit volume",
+          "6"
+        ],
+        [
+          "Set volume to None",
+          "None"
+        ],
+        [
+          "Set volume to 0",
+          "0"
+        ]
+      ],
+      "takeaway": "Both bool(None) and bool(0) are False. Testing if volume would skip two valid edits."
     },
     {
-      "title": "A unique object can stand for an empty slot",
-      "body": "A sensor records None when a reading fails. An empty slot means nobody has attempted the reading. Give that state its own object and compare its identity with is.",
-      "code": ["unread = object()", "slots = [unread, None, 0, '']", "for value in slots:", "    print(value is unread, bool(value))"],
-      "takeaway": "Only the first value is unread. The other three values all give False when converted to bool."
+      "title": "A unique default identifies an omitted argument",
+      "body": "object() creates a new object. Save it once as a marker. When Python uses that object as the default, the expression value is missing tests whether the marker itself reached the function.",
+      "code": [
+        "missing = object()",
+        "def was_omitted(value=missing):",
+        "    return value is missing",
+        "",
+        "print(was_omitted())     # True",
+        "print(was_omitted(None)) # False",
+        "print(was_omitted(0))    # False"
+      ],
+      "takeaway": "The marker makes omission distinguishable even when None, zero or an empty string is a valid value."
     },
     {
-      "title": "Some arguments must be named",
-      "body": "A bare star in a function signature makes the parameters after it keyword-only. A caller supplies each of those values by name.",
-      "code": ["def delivery_note(parcel, *, urgent=False):", "    return parcel, urgent", "", "print(delivery_note('P16', urgent=True))"],
-      "takeaway": "This prints ('P16', True). Passing True as a second positional argument would raise TypeError."
+      "title": "A star requires a named argument",
+      "body": "Put a bare * before a parameter to require callers to name it. This lets the function specify which option a value belongs to.",
+      "code": [
+        "def show_volume(*, volume):",
+        "    print(volume)",
+        "",
+        "show_volume(volume=6)  # 6"
+      ],
+      "takeaway": "show_volume(6) raises TypeError because the call supplies 6 without its required parameter name."
     },
     {
-      "title": "Copies keep independent dictionary entries",
-      "body": "A preview starts from a saved layout. Watch what happens when the preview assigns a new value to one key.",
-      "code": ["saved = {'rows': 11, 'paper': 'linen'}", "preview = saved.copy()", "preview['rows'] = 17", "print(saved['rows'], preview['rows'])", "print('color' in preview)"],
-      "takeaway": "You get 11 and 17. A key that nobody supplied, such as color, is still absent."
+      "title": "A copy keeps the saved settings intact",
+      "body": "Assigning a new value to a dictionary key changes that dictionary. Make a copy when the edited settings and the saved settings must exist at the same time.",
+      "code": [
+        "saved = {\"volume\": 6, \"theme\": \"dark\"}",
+        "edited = saved.copy()",
+        "edited[\"volume\"] = 0",
+        "print(saved)   # {'volume': 6, 'theme': 'dark'}",
+        "print(edited)  # {'volume': 0, 'theme': 'dark'}"
+      ],
+      "takeaway": "Both dictionaries began with the same keys and values. The assignment changed only the copy's volume entry."
     },
     {
-      "title": "Which edits change the record?",
-      "body": "A rehearsal starts with the settings below. Treat each row as a separate edit of the original. Write the keys and values you expect to see after each edit.",
-      "table": [["Original settings", "Incoming edit"], ["{'repeat': 6, 'room': 'D'}", "Supply neither field"], ["{'repeat': 6, 'room': 'D'}", "Supply repeat as 0"], ["{'repeat': 6, 'room': 'D'}", "Supply room as None"], ["{'repeat': 6}", "Supply room as an empty string"]],
-      "takeaway": "Which observation distinguishes an absent key from a key whose value is None?"
+      "title": "Practice with a setting that starts absent",
+      "body": "The saved settings are {'volume': 6}. There is no theme key. Start from this same dictionary for each edit and keep the original available.",
+      "table": [
+        [
+          "Edit"
+        ],
+        [
+          "Omit both settings"
+        ],
+        [
+          "Set theme to None"
+        ],
+        [
+          "Set theme to the empty string"
+        ],
+        [
+          "Set volume to 0 and leave theme unspecified"
+        ]
+      ],
+      "takeaway": "What dictionary should each edit return?"
     }
   ]
 }

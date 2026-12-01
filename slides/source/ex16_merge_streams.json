@@ -1,152 +1,141 @@
 {
-  "title": "Reading two sorted streams",
+  "title": "Merging two sorted streams",
   "slides": [
     {
-      "title": "Which ferry bulletin can go first?",
-      "body": "Two piers send bulletins in nondecreasing minute order. A receiver can see only the next unread bulletin from each pier. For this example, South has priority when minutes tie.",
-      "takeaway": "Can you choose the first bulletin without asking either pier for its second one?",
+      "title": "Two current timestamps determine the next output",
+      "body": "Each input supplies records one at a time, from earliest timestamp to latest, allowing equal timestamps. The first records here have times 4 and 7. Every later time on the right is at least 7, so the record at time 4 can go first.",
       "table": [
         [
-          "Pier",
-          "Visible minute",
-          "Visible label"
+          "Input",
+          "First record",
+          "Later records in this example"
         ],
         [
-          "North",
-          "14",
-          "ferry"
+          "Left",
+          "(4, 'p')",
+          "(9, 'z'), (9, 'm')"
         ],
         [
-          "South",
-          "17",
-          "wind"
+          "Right",
+          "(7, 'q')",
+          "(9, 'a'), (12, 'r')"
         ]
-      ]
+      ],
+      "takeaway": "This decision needs one record from each input. It still works if the inputs have no last record."
     },
     {
-      "title": "What the visible records prove",
-      "body": "North's 14 can go first. Every later South minute is at least 17. After emitting North's record, the receiver learns that North's next minute is 21. South's 17 is still waiting.",
-      "takeaway": "A sorted stream gives a lower bound on unseen minutes. That bound makes an early decision possible.",
-      "table": [
-        [
-          "Next North",
-          "Next South",
-          "Emit"
-        ],
-        [
-          "14 ferry",
-          "17 wind",
-          "14 ferry"
-        ],
-        [
-          "21 birch",
-          "17 wind",
-          "17 wind"
-        ],
-        [
-          "21 birch",
-          "21 zulu",
-          "21 zulu"
-        ]
-      ]
-    },
-    {
-      "title": "A tie has its own ordering rule",
-      "body": "At minute 21, North has two bulletins and South has one. Python compares (minute, label) pairs from left to right. Comparing the labels can change both the chosen pier and the order within it.",
-      "takeaway": "Which record should arrive first here? Which one would arrive first if the labels decided the tie?",
-      "table": [
-        [
-          "At minute 21",
-          "Labels"
-        ],
-        [
-          "North arrival order",
-          "birch, amber"
-        ],
-        [
-          "South arrival order",
-          "zulu"
-        ],
-        [
-          "South-priority output",
-          "zulu, birch, amber"
-        ],
-        [
-          "Alphabetical output",
-          "amber, birch, zulu"
-        ]
-      ]
-    },
-    {
-      "title": "When does a generator read?",
-      "body": "Calling a generator function creates an iterator. Its body starts on the first next() call, pauses at yield, and resumes on the following call. Predict exactly when the message appears.",
-      "takeaway": "Creating stream prints nothing. next(stream) prints reading pier before the outer print writes 32.",
+      "title": "Creating a generator does not read its input",
+      "body": "Python starts the body of a generator function on the first next() call. When Python reaches yield, it returns that value and pauses there until another request.",
       "code": [
-        "def pier():",
-        "    print(\"reading pier\")",
-        "    yield 32",
-        "    yield 39",
-        "stream = pier()",
+        "def left_times():",
+        "    print(\"reading 4\")",
+        "    yield 4",
+        "    yield 9",
+        "stream = left_times()",
+        "print(\"created\")",
         "print(next(stream))"
-      ]
+      ],
+      "takeaway": "This prints created, then reading 4, then 4. The caller can stop after one result."
     },
     {
-      "title": "Counting unread records in memory",
-      "body": "Count each record as read when the receiver takes it from a pier. Count it as emitted when the caller receives it. The difference measures the records from that pier still waiting inside the receiver.",
-      "takeaway": "At the last row, South already has a waiting record. What would another read from South do to the count?",
+      "title": "A read record can wait for a later output",
+      "body": "A pending record is one the merge has read but has not yet returned. After returning 4, the merge still has the right record at 7. Reading a second right record then would leave two pending from that input.",
       "table": [
         [
-          "After",
-          "North read / emitted",
-          "South read / emitted"
+          "Operation",
+          "Pending on left",
+          "Pending on right"
         ],
         [
-          "Create receiver",
-          "0 / 0",
-          "0 / 0"
+          "Create the merge iterator",
+          "None",
+          "None"
         ],
         [
-          "Inspect one from each",
-          "1 / 0",
-          "1 / 0"
+          "Read the first record on each side",
+          "4",
+          "7"
         ],
         [
-          "Caller receives North's first",
-          "1 / 1",
-          "1 / 0"
+          "Return the left record at 4",
+          "None",
+          "7"
+        ],
+        [
+          "Read the next left record",
+          "9",
+          "7"
         ]
-      ]
+      ],
+      "takeaway": "After the fourth step the merge can return 7. The pending record at 9 came from the left."
     },
     {
-      "title": "A stream can end before its neighbor",
-      "body": "next(iterator, default) returns the default if no item remains. A distinct object can mark the end even when a real item has the value zero. This example reads one finite stream.",
-      "takeaway": "The first comparison prints True for a real zero. The next two comparisons print True for the end marker.",
+      "title": "Equal timestamps need a separate tie rule",
+      "body": "For this exercise the left input comes first on a tie. The order within each input also stays the same. At time 9 the labels are arranged so that alphabetical order would give a different result.",
+      "table": [
+        [
+          "Records at time 9",
+          "Labels in order"
+        ],
+        [
+          "Left input",
+          "z, m"
+        ],
+        [
+          "Right input",
+          "a"
+        ],
+        [
+          "Required output",
+          "z, m, a"
+        ],
+        [
+          "If sorted by label",
+          "a, m, z"
+        ]
+      ],
+      "takeaway": "Comparing whole (timestamp, label) tuples would compare labels when the timestamps match."
+    },
+    {
+      "title": "One input can end while the other still has records",
+      "body": "The left input ends after its two records at 9. The right input still has records at 9 and 12. To detect exhaustion, next() can take a default value that no valid record could contain.",
       "code": [
-        "end = object()",
-        "minutes = iter([0])",
-        "print(next(minutes, end) == 0)",
-        "print(next(minutes, end) is end)",
-        "print(next(minutes, end) is end)"
-      ]
+        "right = iter([(12, \"r\")])",
+        "print(next(right, None))   # (12, 'r')",
+        "print(next(right, None))   # None"
+      ],
+      "takeaway": "The second call prints None. No record remains on that input. Any pending record on the other input still needs to reach the caller."
     },
     {
-      "title": "A receiver that stops after three calls",
-      "body": "This time North wins ties. Below are the schedules an observer knows in advance. The receiver discovers records one at a time. Trace three next() calls, then consider what happens when North ends.",
-      "takeaway": "Which records can still be unread after the third output? How would you test this with a source that never ends?",
+      "title": "Check how much a merge reads",
+      "body": "Use new inputs with left times 11, 19 and right times 14, 18, 22. An attempted merge returns 11 and 14 in the correct order. The table records every input read before those two returns.",
       "table": [
         [
-          "Pier",
-          "Minute and label in arrival order"
+          "Step",
+          "Operation"
         ],
         [
-          "North",
-          "36 kite, 36 ibis"
+          "1",
+          "Read left 11 and right 14."
         ],
         [
-          "South",
-          "33 seal, 36 ash, 41 gull"
+          "2",
+          "Return left 11."
+        ],
+        [
+          "3",
+          "Read left 19."
+        ],
+        [
+          "4",
+          "Read right 18."
+        ],
+        [
+          "5",
+          "Return right 14."
         ]
-      ]
+      ],
+      "takeaway": "At which step does the attempt first hold more than one unreturned record from the same input?"
     }
   ]
 }

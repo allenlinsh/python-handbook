@@ -1,115 +1,80 @@
 {
-  "title": "Repeated and independent traversal",
+  "title": "Iterables, iterators and repeated reads",
   "slides": [
     {
-      "title": "Where did the second ticket go?",
-      "body": "An iterable can supply an iterator. An iterator remembers its current position. Here the source is already an iterator. Predict all three values before running the example.",
-      "takeaway": "Do the names guest and host refer to separate positions?",
+      "title": "An iterator remembers the next item",
+      "body": "An iterable is an object you can loop over. Calling iter() on a list gives you an iterator. Each call to next() returns one item and advances that iterator by one position.",
       "code": [
-        "tickets = iter((64, 71, 88))",
-        "guest = iter(tickets)",
-        "host = iter(tickets)",
-        "print(next(guest))",
-        "print(next(host))",
-        "print(list(guest))"
-      ]
+        "values = [\"red\", \"blue\", \"blue\"]",
+        "reader = iter(values)",
+        "print(next(reader))   # red",
+        "print(next(reader))   # blue",
+        "print(list(reader))   # ['blue']"
+      ],
+      "takeaway": "The list keeps all three items. Only the position of reader changes."
     },
     {
-      "title": "Two names, one position",
-      "body": "The example prints 64, 71, then [88]. Calling iter() on this iterator returns the same object. list(guest) reads what remains and advances that shared position to the end.",
-      "takeaway": "next(guest) now raises StopIteration, the exception that signals the end of an iterator.",
-      "table": [
-        [
-          "Operation",
-          "Value obtained",
-          "Next unread ticket"
-        ],
-        [
-          "next(guest)",
-          "64",
-          "71"
-        ],
-        [
-          "next(host)",
-          "71",
-          "88"
-        ],
-        [
-          "list(guest)",
-          "[88]",
-          "None left"
-        ],
-        [
-          "list(host)",
-          "[]",
-          "None left"
-        ]
-      ]
+      "title": "Two iterators can advance independently",
+      "body": "Each call to iter(values) creates a new iterator over this list. Advancing first leaves second at its own position.",
+      "code": [
+        "values = [\"red\", \"blue\", \"blue\"]",
+        "first = iter(values)",
+        "second = iter(values)",
+        "print(next(first))",
+        "print(next(first))",
+        "print(next(second))"
+      ],
+      "takeaway": "The two calls to next(first) print red and blue. The call to next(second) prints red."
     },
     {
-      "title": "A tuple supports separate positions",
-      "body": "A tuple can supply a fresh iterator on each call. For a class that defines __iter__, iter(obj) calls that method and expects an iterator back. Trace the two positions in this example.",
-      "takeaway": "The first line prints 45, 51, 45. The second prints [51] and [51, 51].",
+      "title": "Calling iter() on an iterator reuses its position",
+      "body": "Suppose you receive an iterator as input. Calling iter() on it returns the same iterator. Now first and second refer to one object.",
       "code": [
-        "seats = (45, 51, 51)",
-        "near = iter(seats)",
-        "far = iter(seats)",
-        "print(next(near), next(near), next(far))",
-        "print(list(near), list(far))"
-      ]
+        "source = iter([\"red\", \"blue\", \"blue\"])",
+        "first = iter(source)",
+        "second = iter(source)",
+        "print(first is second)  # True",
+        "print(next(first))      # red",
+        "print(next(second))     # blue",
+        "print(list(source))     # ['blue']"
+      ],
+      "takeaway": "Once an iterator runs out, next() raises StopIteration. A for loop handles that exception by ending the loop."
     },
     {
-      "title": "When can an input be read twice?",
-      "body": "A generator expression supplies values on demand and remembers one position. A projectionist reviews all three finite readings, then tries to review the same source again.",
-      "takeaway": "The retained readings are [15, 21, 21]. The second read of source produces [].",
+      "title": "Saving values once allows later reads",
+      "body": "A snapshot is a record of the values at one moment. Building a new list from a finite iterator consumes its remaining items. The new list retains their order and duplicates.",
       "code": [
-        "source = (speed * 3 for speed in (5, 7, 7))",
-        "readings = list(source)",
-        "print(readings)",
+        "values = [\"red\", \"blue\", \"blue\"]",
+        "source = iter(values)",
+        "snapshot = list(source)",
+        "values[0] = \"green\"",
+        "print(snapshot)",
         "print(list(source))"
-      ]
+      ],
+      "takeaway": "This prints ['red', 'blue', 'blue'], then []. The saved strings survive both the edit to values and the exhaustion of source."
     },
     {
-      "title": "A new iterator can still see later edits",
-      "body": "Imagine a caller handing you a list, then changing it before your first traversal. Taking a separate copy at receipt preserves the old values. Making an iterator later over the caller's list observes the edit.",
-      "takeaway": "This prints ['gate', 'hall'] and ['dock', 'hall']. Where in an object's lifetime would you promise a snapshot?",
-      "code": [
-        "caller = [\"gate\", \"hall\"]",
-        "received = caller.copy()",
-        "caller[0] = \"dock\"",
-        "print(received, list(iter(caller)))"
-      ]
-    },
-    {
-      "title": "An independent playback test",
-      "body": "A recorder accepts a finite source of notes. Design expected results before coding. Use the same source in all steps, with two readers created from the recorder.",
-      "takeaway": "What belongs to the recorder, and what must each reader own?",
+      "title": "Two readers at different positions",
+      "body": "When a class defines __iter__, iter(instance) calls that method and expects an iterator. The exercise asks for a fresh iterator each time. Trace the following calls on a sequence built from \"up\", \"down\", \"up\".",
       "table": [
         [
-          "Step",
+          "In order",
           "Action"
         ],
         [
           "1",
-          "Record E, G, G, B from a one-pass source."
+          "Create first and second by calling iter(sequence) twice."
         ],
         [
           "2",
-          "Advance reader A twice, then reader B once."
+          "Read one item from second."
         ],
         [
           "3",
-          "Finish reader B and request one more note."
-        ],
-        [
-          "4",
-          "Read the remainder from A."
-        ],
-        [
-          "5",
-          "Repeat with an empty recording."
+          "Read two items from first."
         ]
-      ]
+      ],
+      "takeaway": "After these calls, what would list(first) and list(second) each return?"
     }
   ]
 }

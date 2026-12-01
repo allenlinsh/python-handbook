@@ -1,166 +1,137 @@
 {
-  "title": "Priority and arrival order",
+  "title": "Priority queues and ties",
   "slides": [
     {
-      "title": "Who gets the next instrument slot?",
-      "body": "A lab grants each free slot to the waiting request with the smallest priority number. When numbers match, the earlier request gets the slot. Each arrival happens before the next row.",
+      "title": "A priority queue removes the lowest priority number",
+      "body": "A priority queue holds jobs until a removal. Here a smaller number goes first. For equal numbers, the earlier arrival goes first. The names identify jobs so we can follow them through the example.",
       "table": [
         [
-          "Order",
-          "Event",
+          "Arrival",
+          "Job",
           "Priority"
         ],
         [
           "1",
-          "Quartz arrives",
+          "build",
           "8"
         ],
         [
           "2",
-          "Opal arrives",
+          "sync",
           "4"
         ],
         [
           "3",
-          "Pearl arrives",
+          "save",
           "4"
-        ],
-        [
-          "4",
-          "A slot opens",
-          ""
-        ],
-        [
-          "5",
-          "Amber arrives",
-          "-3"
         ]
       ],
-      "takeaway": "Who gets the first slot? After Amber arrives, in what order do the three remaining requests run?"
+      "takeaway": "The first removal returns sync. Its priority ties with save, and sync arrived earlier."
     },
     {
-      "title": "Order among the requests still waiting",
-      "body": "A slot becomes final when it is granted. A later arrival can pass requests still waiting. In the trace, the leftmost request has the next claim.",
+      "title": "Each removal considers the jobs currently waiting",
+      "body": "Continue with the same jobs. After sync leaves, add scan with priority -3. The waiting order below shows which job a removal would return next.",
       "table": [
         [
-          "Event",
-          "Slot granted to",
+          "Operation",
+          "Job returned",
           "Waiting order afterward"
         ],
         [
-          "First slot",
-          "Opal",
-          "Pearl, Quartz"
+          "Remove one",
+          "sync",
+          "save, build"
         ],
         [
-          "Amber arrives",
-          "No grant",
-          "Amber, Pearl, Quartz"
+          "Add scan at -3",
+          "None",
+          "scan, save, build"
         ],
         [
-          "Second slot",
-          "Amber",
-          "Pearl, Quartz"
+          "Remove one",
+          "scan",
+          "save, build"
         ],
         [
-          "Third slot",
-          "Pearl",
-          "Quartz"
+          "Remove one",
+          "save",
+          "build"
         ],
         [
-          "Fourth slot",
-          "Quartz",
+          "Remove one",
+          "build",
           "Empty"
         ]
       ],
-      "takeaway": "Opal arrived before Pearl at priority 4. Amber joined too late for the first slot."
+      "takeaway": "scan runs before the remaining jobs because -3 is the smallest waiting priority at the time of the second removal."
     },
     {
-      "title": "A heap exposes the smallest number",
-      "body": "A min-heap stores items so each parent compares no greater than its children. The smallest item sits at index zero. heapq restores this property after each insertion or removal.",
+      "title": "A heap keeps the smallest value at index zero",
+      "body": "Python's heapq stores a min-heap in a list. The entries form a binary tree in which each parent is less than or equal to each of its children. The root at index zero therefore holds a minimum.",
       "code": [
         "from heapq import heapify, heappop, heappush",
-        "scores = [18, 11, 26, 15]",
-        "heapify(scores)",
-        "heappush(scores, 13)",
-        "print(heappop(scores), scores[0])"
+        "priorities = [8, 4, 4]",
+        "heapify(priorities)",
+        "print(heappop(priorities))",
+        "heappush(priorities, -3)",
+        "print(priorities[0])"
       ],
-      "takeaway": "The first value is 11 and the new minimum is 13. Positions beyond the root need not be globally sorted."
+      "takeaway": "The prints give 4 and -3. Insertions and removals rearrange entries along a tree path whose length grows logarithmically with heap size."
     },
     {
-      "title": "What if the first fields are equal?",
-      "body": "Python compares tuples field by field. If two first fields compare equal, Python tries the next pair. A dictionary can carry request details, but Python gives dictionaries no less-than ordering.",
+      "title": "Equal priorities require a tie rule",
+      "body": "Python compares tuples from left to right. If priority numbers tie, a pair such as (priority, job) makes Python compare the jobs. Distinct dictionaries have no less-than ordering.",
       "code": [
-        "print((7, 42) < (7, 51))",
-        "left = {\"lab\": \"east\"}",
-        "right = {\"lab\": \"west\"}",
-        "print((7, left) < (7, right))"
+        "sync = {\"name\": \"sync\"}",
+        "save = {\"name\": \"save\"}",
+        "print((4, sync) < (8, save))",
+        "try:",
+        "    print((4, sync) < (4, save))",
+        "except TypeError:",
+        "    print(\"cannot compare the two jobs\")"
       ],
-      "takeaway": "The first print gives True. The second raises TypeError. Which fact about arrival order can Python compare even when the details are dictionaries?"
+      "takeaway": "The first comparison prints True. The second prints cannot compare the two jobs. The arrival positions 2 and 3 do have a defined order."
     },
     {
-      "title": "How much of a heap changes?",
-      "body": "Picture a heap as a binary tree filled one level at a time. An inserted item can move up through its ancestors. Removing the root can move its replacement down.",
-      "table": [
-        [
-          "Current heap",
-          "Height",
-          "Maximum levels down after a pop"
-        ],
-        [
-          "7 items across 3 full levels",
-          "2 edges",
-          "At most 2"
-        ],
-        [
-          "31 items across 5 full levels",
-          "4 edges",
-          "At most 4"
-        ],
-        [
-          "127 items across 7 full levels",
-          "6 edges",
-          "At most 6"
-        ]
+      "title": "A queue returns the original job object",
+      "body": "Jobs can be arbitrary objects. Two jobs may even be equal dictionaries. An identity check with is distinguishes them. In the exercise, each new queue starts empty, and removing a job from an empty queue raises IndexError.",
+      "code": [
+        "first = {\"name\": \"sync\"}",
+        "second = {\"name\": \"sync\"}",
+        "print(first == second, first is second)"
       ],
-      "takeaway": "A full tree with one more level holds twice as many items plus one. Heap operations follow a single route through those levels."
+      "takeaway": "The output is True False. A test for tie order can check which original object came back."
     },
     {
-      "title": "Two independent waiting lists",
-      "body": "A second lab owns its own queue. Use these events to design checks for tie order, empty removal and queue independence. Track the original objects so you can tell which request actually returned.",
+      "title": "Practice with arrivals between removals",
+      "body": "Trace these operations on a fresh queue. Left, middle and right name three distinct jobs. Use the arrival order to resolve equal priorities.",
       "table": [
         [
-          "Event",
-          "North lab",
-          "South lab"
+          "Step",
+          "Operation"
         ],
         [
-          "Arrival",
-          "Blue card at 12",
-          ""
+          "1",
+          "Add left at priority 6."
         ],
         [
-          "Arrival",
-          "Red card at 12",
-          "Green card at 5"
+          "2",
+          "Add middle at priority 6."
         ],
         [
-          "Grant one slot",
-          "Yes",
-          "Yes"
+          "3",
+          "Remove one job."
         ],
         [
-          "Arrival",
-          "Gold card at 2",
-          ""
+          "4",
+          "Add right at priority -2."
         ],
         [
-          "Grant one slot",
-          "Yes",
-          "Yes"
+          "5",
+          "Remove two more jobs."
         ]
       ],
-      "takeaway": "What should each grant return or raise? If both North cards hold equal dictionaries, how could you check which object came back?"
+      "takeaway": "In what order do the three removals return the original jobs?"
     }
   ]
 }

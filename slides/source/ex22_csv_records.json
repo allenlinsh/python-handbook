@@ -1,131 +1,116 @@
 {
-  "title": "Reading quoted CSV records",
+  "title": "Reading CSV records",
   "slides": [
     {
-      "title": "How many rooms does this file list?",
-      "body": "CSV stores a record as a sequence of fields. A comma usually separates fields. Inside double quotes, a comma or a line break belongs to the field.",
-      "takeaway": "The first line names the columns. Predict the number of rooms and the exact name in the final record.",
-      "table": [
-        [
-          "Physical line",
-          "Text in file"
-        ],
-        [
-          "1",
-          "wing,room"
-        ],
-        [
-          "2",
-          "51,\"Porch,"
-        ],
-        [
-          "3",
-          "West\""
-        ],
-        [
-          "4",
-          "84,\"The \"\"Blue\"\" Room\""
-        ]
-      ]
-    },
-    {
-      "title": "One room spans two physical lines",
-      "body": "The quote before Porch starts a field. It stays open through the line break and closes after West. Inside a quoted field, a pair of double quotes represents one literal double quote.",
-      "table": [
-        [
-          "Record",
-          "Physical lines",
-          "Parsed fields"
-        ],
-        [
-          "1",
-          "1",
-          "['wing', 'room']"
-        ],
-        [
-          "2",
-          "2 and 3",
-          "['51', 'Porch,\\nWest']"
-        ],
-        [
-          "3",
-          "4",
-          "['84', 'The \"Blue\" Room']"
-        ]
-      ],
-      "takeaway": "Two data records describe two rooms. A loop over raw lines would count three data lines."
-    },
-    {
-      "title": "A CSV reader returns strings",
-      "body": "StringIO makes a string behave like an open text file. csv.reader reads fields according to the quoting rules. Predict what happens to the leading zeros in the shelf code.",
+      "title": "A CSV record is a list of fields",
+      "body": "CSV stores a table as text. In the usual CSV format, commas separate fields. Python's csv.reader returns one list of strings per record. The first record below names the columns.",
       "code": [
         "import csv",
         "from io import StringIO",
-        "",
-        "catalog = StringIO('shelf,title\\n0019,\"Ice, Salt\"\\n')",
-        "for record in csv.reader(catalog):",
-        "    print(record)"
+        "text = \"code,stock\\n0048,12\\n\"",
+        "for row in csv.reader(StringIO(text)):",
+        "    print(row)"
       ],
-      "takeaway": "The second list is ['0019', 'Ice, Salt']. A field keeps its spelling until you convert it."
+      "takeaway": "The two lists are ['code', 'stock'] and ['0048', '12']. The code still has its leading zeros."
     },
     {
-      "title": "A header identifies each column",
-      "body": "A crate log accepts exactly the columns code and kilos, in either order. Use the header to explain the meaning of each field before converting a weight to a number.",
+      "title": "Quotes change the meaning of a comma",
+      "body": "A quoted field can contain a comma or a newline. Inside that field, two double quotes represent one quote. The results show the field values in Python notation, where \\n means a newline.",
+      "table": [
+        [
+          "CSV record as written",
+          "Fields returned by csv.reader"
+        ],
+        [
+          "\"part, 48\",12",
+          "['part, 48', '12']"
+        ],
+        [
+          "\"part \"\"A\"\"\",12",
+          "['part \"A\"', '12']"
+        ],
+        [
+          "\"part\nA\",12",
+          "['part\\nA', '12']"
+        ]
+      ],
+      "takeaway": "Each example has two fields. Splitting each line at every comma would split the first code in two."
+    },
+    {
+      "title": "The header tells you what to convert",
+      "body": "The header names two columns, code and stock, in either order. Each data row must have two fields. A code is a nonempty string. A stock count must convert to a nonnegative integer.",
       "table": [
         [
           "Header",
-          "Data row",
-          "Interpretation"
+          "Data record",
+          "Meaning"
         ],
         [
-          "kilos,code",
-          "8,0041",
-          "Weight 8, code 0041"
+          "code,stock",
+          "0048,12",
+          "Code '0048', count 12"
         ],
         [
-          "code,kilos",
-          "0041,8",
-          "Same crate and weight"
+          "stock,code",
+          "12,0048",
+          "Code '0048', count 12"
         ],
         [
           "code,code",
-          "0041,8",
-          "Missing kilos"
+          "0048,12",
+          "Required stock column is missing"
         ],
         [
-          "code,kilos,note",
-          "0041,8,full",
-          "Unexpected third column"
+          "code,stock",
+          "0048,-2",
+          "Count is negative"
         ]
       ],
-      "takeaway": "A valid header with zero data rows still describes a table. An empty file has no header to inspect."
+      "takeaway": "A valid header with no data rows describes an empty table. A file with no records has no header."
     },
     {
-      "title": "An error belongs to a record",
-      "body": "This manifest requires a label and a nonnegative integer quantity. The first label contains a newline. The second quantity is negative. Which record should a validation error identify?",
+      "title": "Count the records the reader returns",
+      "body": "Number the header as record 1. A quoted field can span several physical lines, so the record number and line number can differ. StringIO lets csv.reader read this string as a file.",
       "code": [
         "import csv",
         "from io import StringIO",
-        "",
-        "text = 'label,qty\\n\"fresh\\nherbs\",7\\nbeans,-4\\n'",
-        "for number, fields in enumerate(csv.reader(StringIO(text)), start=1):",
-        "    print(number, fields)"
+        "text = 'code,stock\\n\"part\\nA\",12\\n0048,-2\\n'",
+        "reader = csv.reader(StringIO(text))",
+        "for number, row in enumerate(reader, start=1):",
+        "    print(number, reader.line_num, row)"
       ],
-      "takeaway": "Beans is record 3 on physical line 4. Both its fields parse as strings before the quantity rule rejects it."
+      "takeaway": "The final line prints 3 4 ['0048', '-2']. The bad count belongs to record 3, which ends on physical line 4."
     },
     {
-      "title": "Which record needs a correction?",
-      "body": "A stamp catalog accepts exactly the columns quantity and serial. A serial must contain at least one character and keeps its original spelling. Each quantity must be a nonnegative integer. Read this sample as CSV text.",
-      "code": [
-        "paper = '''quantity,serial",
-        "6,0038",
-        "0,\"Pier, 6\"",
-        "0,\"glass",
-        "case\"",
-        "5,'''",
-        "print(paper)"
+      "title": "Practice with a reversed header",
+      "body": "This file requires a nonempty code and a nonnegative stock count. The header counts as record 1. Read the physical lines in order.",
+      "table": [
+        [
+          "Physical line",
+          "Text"
+        ],
+        [
+          "1",
+          "stock,code"
+        ],
+        [
+          "2",
+          "7,\"Q,4\""
+        ],
+        [
+          "3",
+          "0,\"Q"
+        ],
+        [
+          "4",
+          "7\""
+        ],
+        [
+          "5",
+          "9,"
+        ]
       ],
-      "takeaway": "Which rows are valid, what values do they represent, and which record number belongs in the first error?"
+      "takeaway": "Which record number should a validation error report for the empty code?"
     }
   ]
 }

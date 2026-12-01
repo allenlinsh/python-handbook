@@ -1,126 +1,113 @@
 {
-  "title": "Text files and line endings",
+  "title": "Reading and writing text files",
   "slides": [
     {
-      "title": "How many lines does Python read?",
-      "body": "A field recorder saved these bytes. LF means a line feed (\\n). CR means a carriage return (\\r). Different recorders may use LF, CR or CR followed by LF to end a line.",
+      "title": "Reading a text file yields one string per line",
+      "body": "Run this example in an empty folder. The file contains two lines with different endings and a final line with no ending. repr() displays hidden characters such as a tab (\\t) or a newline (\\n).",
       "code": [
-        "raw = b\"oak\\r\\n\\rfern\\nivy\""
+        "from pathlib import Path",
+        "source = Path(\"sample.txt\")",
+        "source.write_bytes(b\"41\\r\\n\\r\\t57 \")",
+        "with source.open(encoding=\"utf-8\", newline=None) as file:",
+        "    for line in file:",
+        "        print(repr(line))"
       ],
-      "takeaway": "Predict each line of text a Python reader will return. Does the final word count as a line?"
+      "takeaway": "Python returns '41\\n', '\\n', and '\\t57 '. The last line ends with a space."
     },
     {
-      "title": "A text reader decodes the bytes",
-      "body": "path.open(encoding=\"utf-8\", newline=None) opens a Path for reading and recognizes all three endings. Python turns each into one \\n. The last line can end when the file runs out of bytes.",
+      "title": "Python recognizes three line endings",
+      "body": "When reading in text mode, newline=None converts each recognized ending to one \\n. UTF-8 specifies how to decode the bytes into characters.",
       "table": [
         [
-          "Bytes in the source",
-          "Text returned by iteration"
+          "Bytes in the file",
+          "Line endings",
+          "Strings returned"
         ],
         [
-          "b'oak\\r\\n'",
-          "'oak\\n'"
+          "b'41\\r\\n'",
+          "CR then LF",
+          "['41\\n']"
         ],
         [
-          "b'\\r'",
-          "'\\n'"
+          "b'41\\r'",
+          "CR",
+          "['41\\n']"
         ],
         [
-          "b'fern\\n'",
-          "'fern\\n'"
-        ],
-        [
-          "b'ivy'",
-          "'ivy'"
-        ]
-      ],
-      "takeaway": "The reader yields four lines. CR followed by LF ends one line."
-    },
-    {
-      "title": "Whitespace can be part of a record",
-      "body": "Two spaces indent a species name. A tab after the name has meaning too. Python's repr() makes the tab and newline visible so you can see what each string operation keeps.",
-      "code": [
-        "line = \"  moss\\t\\n\"",
-        "print(repr(line.strip()))",
-        "print(repr(line.removesuffix(\"\\n\")))"
-      ],
-      "takeaway": "The first result is 'moss'. The second keeps both leading spaces and the trailing tab."
-    },
-    {
-      "title": "A blank line and an empty file",
-      "body": "One newline represents one blank line. No bytes represent zero lines. The difference matters when you count records or decide whether to write a newline at the end.",
-      "table": [
-        [
-          "Input bytes",
-          "Text lines returned",
-          "Count"
-        ],
-        [
-          "b''",
-          "[]",
-          "0"
+          "b'41\\n'",
+          "LF",
+          "['41\\n']"
         ],
         [
           "b'\\n'",
-          "['\\n']",
-          "1"
+          "LF on a blank line",
+          "['\\n']"
         ],
         [
-          "b'ivy\\n'",
-          "['ivy\\n']",
-          "1"
-        ],
-        [
-          "b'ivy\\n\\n'",
-          "['ivy\\n', '\\n']",
-          "2"
+          "b''",
+          "Empty file",
+          "[]"
         ]
       ],
-      "takeaway": "Iteration stops at the end of the file. It adds no extra line after a final newline."
+      "takeaway": "CR stands for carriage return. LF stands for line feed. A CR followed by LF ends one line."
     },
     {
-      "title": "Which bytes will the writer produce?",
-      "body": "Text mode converts characters to bytes using an encoding. The newline setting controls line endings on output. Set newline=\"\\n\" on a text writer when the file must contain LF on every platform.",
+      "title": "Removing a newline preserves other whitespace",
+      "body": "The last line of sample.txt has a tab before 57 and a space after it. strip() removes both. removesuffix() changes the string only if the specified ending is present.",
       "code": [
-        "entry = \"caf\\u00e9\\n\"",
-        "print(entry.encode(\"utf-8\").hex(\" \"))"
+        "line = \"\\t57 \"",
+        "print(repr(line.strip()))",
+        "print(repr(line.removesuffix(\"\\n\")))",
+        "print(repr(\"41\\n\".removesuffix(\"\\n\")))"
       ],
-      "takeaway": "The bytes are 63 61 66 c3 a9 0a. The accented letter uses two bytes. The final LF uses one."
+      "takeaway": "The three results are '57', '\\t57 ', and '41'. Only the third string had a newline to remove."
     },
     {
-      "title": "Opening a file can change it",
-      "body": "A with block closes an open file when the block ends, even after an exception. The mode argument determines what happens as soon as open succeeds.",
+      "title": "The writer chooses how to encode text",
+      "body": "Open a separate file in write mode with UTF-8 encoding. On the writer, newline=\"\\n\" makes Python keep each \\n as an LF byte on every platform.",
+      "code": [
+        "from pathlib import Path",
+        "output = Path(\"encoded.txt\")",
+        "with output.open(\"w\", encoding=\"utf-8\", newline=\"\\n\") as file:",
+        "    file.write(\"caf\\u00e9\\n\")",
+        "print(output.read_bytes().hex(\" \"))"
+      ],
+      "takeaway": "This prints 63 61 66 c3 a9 0a. The accented e takes two UTF-8 bytes. The final byte 0a is LF."
+    },
+    {
+      "title": "Opening the output can erase its contents",
+      "body": "The mode takes effect as soon as open succeeds. A with block closes the file on exit, including when the body raises an exception.",
       "table": [
         [
-          "Operation",
-          "What happens on open"
+          "File operation",
+          "Immediate effect"
         ],
         [
           "Open an existing file in 'r' mode",
-          "Its contents stay in place."
+          "Reads can begin. Its contents stay intact."
+        ],
+        [
+          "Open a missing file in 'r' mode",
+          "Raises FileNotFoundError."
         ],
         [
           "Open an existing file in 'w' mode",
-          "Its old contents disappear."
+          "Erases its contents, before the first write."
         ],
         [
-          "Open a new path in 'w' mode",
-          "Python creates an empty file."
-        ],
-        [
-          "Open a missing path in 'r' mode",
-          "Python raises FileNotFoundError."
+          "Open a new file in 'w' mode",
+          "Creates an empty file."
         ]
       ],
-      "takeaway": "If the input path is wrong, which opening order lets the existing output survive?"
+      "takeaway": "If a missing source must leave the destination untouched, the order of the two open calls matters."
     },
     {
-      "title": "Plan a copy by hand",
-      "body": "A second recorder writes the bytes below. Treat the indentation, the blank record and the accented name as data. Work out the expected output before opening the exercise.",
+      "title": "The bytes in the copied file",
+      "body": "Exercise 10 requires one LF after every input line. Keep all other text, including tabs and blank lines. This sample has an unterminated last line.",
       "code": [
-        "raw = b\"  pine  \\r\\n\\r\\ncaf\\xc3\\xa9\""
+        "input_bytes = b\"8\\r\\n\\r\\n\\t21\""
       ],
-      "takeaway": "Which bytes must change? How many lines should the function report? What would you assert about the source afterward?"
+      "takeaway": "What exact byte string should the destination contain?"
     }
   ]
 }

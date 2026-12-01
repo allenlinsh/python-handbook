@@ -1,99 +1,94 @@
 {
-  "title": "Function defaults and shared objects",
+  "title": "Function defaults",
   "slides": [
     {
-      "title": "Which reading does the first caller keep?",
-      "body": "A function records the latest temperature in a dictionary. Both calls omit the optional book argument. Predict the two printed values before going on.",
+      "title": "A default supplies a missing argument",
+      "body": "An argument is a value you pass to a function. In this definition, points=5 tells Python to use 5 whenever a call leaves out points.",
       "code": [
-        "def stamp(degrees, book={}):",
-        "    book[\"last\"] = degrees",
-        "    return book",
+        "def add_points(score, points=5):",
+        "    return score + points",
         "",
-        "morning = stamp(14)",
-        "evening = stamp(27)",
-        "print(morning[\"last\"], evening[\"last\"])"
+        "print(add_points(20))      # 25",
+        "print(add_points(20, 8))   # 28"
       ],
-      "takeaway": "Which line creates the dictionary? How many times does Python run that line?"
+      "takeaway": "The first call adds 5. The second call supplies 8, so Python adds 8."
     },
     {
-      "title": "One dictionary receives two writes",
-      "body": "Python evaluates a default expression when it executes the function definition. Each call that omits book receives that same dictionary. morning and evening both refer to it.",
-      "table": [
-        [
-          "Moment",
-          "Name holding the dictionary",
-          "Value of the last reading"
-        ],
-        [
-          "After the definition",
-          "Function default",
-          "No reading yet"
-        ],
-        [
-          "After stamp(14)",
-          "Default and morning",
-          "14"
-        ],
-        [
-          "After stamp(27)",
-          "Default, morning and evening",
-          "27"
-        ],
-        [
-          "At print",
-          "morning and evening",
-          "27, 27"
-        ]
-      ],
-      "takeaway": "A later write through one name is visible through every other name for that dictionary."
-    },
-    {
-      "title": "When two empty lists are different",
-      "body": "Equality compares the contents. Identity asks whether two names refer to the very same object. Predict what changes when you append through spare.",
+      "title": "Two names can refer to one dictionary",
+      "body": "The line first = scores gives the existing dictionary a second name. When you change an entry through scores, you can read the new value through first.",
       "code": [
-        "kit = []",
-        "spare = kit",
-        "other = []",
-        "print(kit == other, kit is other)",
-        "spare.append(18)",
-        "print(kit, other)"
+        "scores = {\"last\": 14}",
+        "first = scores",
+        "scores[\"last\"] = 27",
+        "",
+        "print(first[\"last\"])     # 27",
+        "print(first is scores)   # True"
       ],
-      "takeaway": "The first line of output is True False. The second is [18] []."
+      "takeaway": "The expression first is scores checks whether both names refer to the same object."
     },
     {
-      "title": "An empty argument can belong to the caller",
-      "body": "Both None and an empty list count as false in a condition. An empty list can still be a deliberate choice by a caller who wants to see later changes.",
+      "title": "Python creates the default dictionary once",
+      "body": "Python evaluates {} when it defines save_score. Both calls below leave out scores, so both calls change the same dictionary.",
       "code": [
-        "tray = []",
-        "print(bool(None), bool(tray))",
-        "print(tray is None)",
-        "tray.append(31)",
-        "print(tray)"
+        "def save_score(value, scores={}):",
+        "    scores[\"last\"] = value",
+        "    return scores",
+        "",
+        "first = save_score(14)",
+        "second = save_score(27)",
+        "print(first[\"last\"], second[\"last\"])  # 27 27"
       ],
-      "takeaway": "The first print gives False False. The identity check gives False for the caller's empty tray."
+      "takeaway": "The first call writes 14. The second overwrites that entry with 27. Both lookups happen after the second write."
     },
     {
-      "title": "Two empty results can hide a bug",
-      "body": "Design a small experiment for collect_batch. Use two calls with omitted buffers and a third call with an explicitly supplied empty list. Make your checks distinguish independent results from shared state.",
-      "table": [
-        [
-          "Call",
-          "What to record"
-        ],
-        [
-          "First omitted buffer, no events",
-          "Keep the returned list under a name."
-        ],
-        [
-          "Second omitted buffer, no events",
-          "Compare its identity with the first result."
-        ],
-        [
-          "Caller supplies an empty list and two events",
-          "Keep both the original list and the return value."
-        ]
+      "title": "Passing a dictionary selects a different object",
+      "body": "Use save_score from the previous slide. This time the first call passes an empty dictionary explicitly. Only the second call uses the default.",
+      "code": [
+        "my_scores = {}",
+        "first = save_score(14, my_scores)",
+        "second = save_score(27)",
+        "",
+        "print(first is my_scores)             # True",
+        "print(first[\"last\"], second[\"last\"])  # 14 27"
       ],
-      "takeaway": "Which identity checks should be true? Which single append would expose unwanted sharing?"
+      "takeaway": "The second call writes to the default dictionary. The entry in my_scores still holds 14."
+    },
+    {
+      "title": "A dictionary created inside the function is new each time",
+      "body": "Here the expression {} is inside the function body. Calling new_scores twice runs that expression twice.",
+      "code": [
+        "def new_scores():",
+        "    return {}",
+        "",
+        "first = new_scores()",
+        "second = new_scores()",
+        "print(first == second)   # True",
+        "print(first is second)   # False"
+      ],
+      "takeaway": "Both dictionaries are empty, so their contents compare equal. Changing an entry in first leaves second empty."
+    },
+    {
+      "title": "An empty list is a value you can pass",
+      "body": "None is a Python value often used to mean “no list supplied.” Someone can also pass an empty list and expect that exact list to change. Both values count as false in an if condition.",
+      "code": [
+        "items = []",
+        "print(bool(items))    # False",
+        "print(bool(None))     # False",
+        "print(items is None)  # False"
+      ],
+      "takeaway": "A truth check alone cannot tell the difference between an empty list and None."
+    },
+    {
+      "title": "Check which list the function returns",
+      "body": "Suppose two versions of collect_batch return a list containing 8 and 13. One version adds the numbers to the supplied list. The other builds a separate list with the same contents.",
+      "code": [
+        "supplied = []",
+        "result = collect_batch([8, 13], supplied)",
+        "",
+        "print(result == [8, 13])",
+        "print(result is supplied)"
+      ],
+      "takeaway": "Which print distinguishes the two versions, and why?"
     }
   ]
 }

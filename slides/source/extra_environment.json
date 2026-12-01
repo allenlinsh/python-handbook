@@ -2,126 +2,95 @@
   "title": "Python environments and package locations",
   "slides": [
     {
-      "title": "Two projects report the same version",
-      "body": "Sound and Lights each have a .venv folder. Each folder holds a separate Python environment with its own installed packages. Suppose you enter the Lights directory while Sound's environment is active.",
-      "table": [
-        [
-          "Observation",
-          "Result in this shell"
-        ],
-        [
-          "Current directory",
-          "/work/lights"
-        ],
-        [
-          "Installed version reported by Python for idna",
-          "3.10"
-        ],
-        [
-          "Version required by Lights",
-          "3.10"
-        ]
-      ],
-      "takeaway": "Can you tell from these observations which installed copy Python used?"
-    },
-    {
-      "title": "A command name resolves to a file",
-      "body": "Run these shell commands from the Lights project. The first prints your current directory. The second asks the shell which executable the name python selects. The third asks the running interpreter for its own path.",
+      "title": "Each virtual environment has its own package directory",
+      "body": "A virtual environment lets a project install its own Python packages. The running Python process can tell you which environment it uses. In this example the project lives at /work/analysis and its environment lives in .venv.",
       "code": [
-        "pwd",
-        "command -v python",
-        "python -c 'import sys; print(sys.executable)'"
+        "import sys",
+        "print(sys.executable)",
+        "print(sys.prefix)"
       ],
-      "takeaway": "Changing directories does not activate a different environment. It is possible to edit one project and run another project's Python."
+      "takeaway": "Example output on macOS is /work/analysis/.venv/bin/python followed by /work/analysis/.venv. Your paths will use your project directory."
     },
     {
-      "title": "Compare two terminal sessions",
-      "body": "These are example outputs from two shells in /work/lights. Each imports idna version 3.10. The executable path distinguishes the environments even though the directory and version agree.",
+      "title": "Activating an environment changes the shell's search path",
+      "body": "In a shell, python is a command name. When you activate .venv, the shell searches its bin directory first. Changing directories alone leaves that search path in place.",
       "table": [
         [
-          "Observation",
-          "Shell A",
-          "Shell B"
+          "Shell action",
+          "Current directory",
+          "python found by the shell"
         ],
         [
-          "pwd",
-          "/work/lights",
-          "/work/lights"
+          "Activate analysis/.venv",
+          "/work/analysis",
+          "/work/analysis/.venv/bin/python"
         ],
         [
-          "sys.executable",
-          "/work/sound/.venv/bin/python",
-          "/work/lights/.venv/bin/python"
-        ],
-        [
-          "idna.__version__",
-          "3.10",
-          "3.10"
+          "cd to another project",
+          "/work/archive",
+          "/work/analysis/.venv/bin/python"
         ]
       ],
-      "takeaway": "Shell B runs Lights' interpreter. A package version alone cannot identify who installed it or where its files live."
+      "takeaway": "In this example, command -v python prints the same path before and after cd."
     },
     {
-      "title": "Where did the import come from?",
-      "body": "Run this Python code in either interpreter. sys.prefix names the active environment. idna.__file__ names the module file Python actually loaded. In Shell B both paths start inside /work/lights/.venv.",
+      "title": "A package version can exist in two environments",
+      "body": "Suppose both projects installed idna version 3.10. The module's __file__ attribute gives the path to the copy Python imported. This example checks whether that file lives inside the running environment.",
       "code": [
         "import idna",
         "import sys",
-        "",
-        "print(sys.prefix)",
-        "print(idna.__file__)"
+        "from pathlib import Path",
+        "print(idna.__version__)",
+        "package = Path(idna.__file__).resolve()",
+        "print(package.is_relative_to(Path(sys.prefix).resolve()))"
       ],
-      "takeaway": "In a virtual environment, sys.base_prefix identifies the underlying Python installation. Its path differs from sys.prefix."
+      "takeaway": "The analysis copy prints 3.10 and True. The archive copy can print the same two values because each environment has its own copy."
     },
     {
-      "title": "A reproducible environment starts with committed files",
-      "body": "Suppose a project declares a package in pyproject.toml and records its selected version in uv.lock. A new checkout gives you a place to test whether those two files describe a working setup.",
+      "title": "A clean checkout tests the recorded setup",
+      "body": "An existing environment can contain packages installed by hand. A fresh checkout lets you test which packages the project's committed files install on their own.",
       "table": [
         [
           "Action",
-          "What it establishes"
+          "What it uses"
         ],
         [
-          "Clone the local Git repository",
-          "Only committed project files enter the new checkout."
+          "Clone the repository",
+          "Committed project files"
         ],
         [
-          "Run uv sync --locked in the clone",
-          "uv checks the lock against the project and installs the locked environment."
+          "Run uv sync --locked",
+          "pyproject.toml and the existing uv.lock"
         ],
         [
-          "Activate the new .venv",
-          "Shell commands now find its executables first."
-        ],
-        [
-          "Deactivate",
-          "The shell restores its earlier search path."
+          "Run the project's checks",
+          "The newly created environment"
         ]
       ],
-      "takeaway": "A dependency installed by hand can work in the first checkout and still be missing from a fresh one."
+      "takeaway": "A package that only exists in the old .venv will be missing unless the recorded setup installs it."
     },
     {
-      "title": "Which observation would settle it?",
-      "body": "In the optional lab, the setup test reports a package error. Your terminal shows the version you expected. The shell and your editor might have started different interpreters.",
+      "title": "Practice with two interpreters",
+      "body": "You run a check from /work/archive and expect it to use archive's environment. The process reports the paths below. Both projects have installed version 3.10 of the required package.",
       "table": [
         [
-          "Question",
-          "Evidence to collect"
+          "Observation from the process",
+          "Value"
         ],
         [
-          "Which environment ran the failing test?",
-          "Interpreter path from that process"
+          "Current directory",
+          "/work/archive"
         ],
         [
-          "Which installed files did it find?",
-          "Package version and installation directory"
+          "sys.prefix",
+          "/work/analysis/.venv"
         ],
         [
-          "Can someone reproduce this setup?",
-          "What a clean checkout needs before its first passing run"
+          "Imported package version",
+          "3.10"
         ]
       ],
-      "takeaway": "What two paths would you compare before reinstalling anything, and what would count as a mismatch?"
+      "takeaway": "Which observation identifies the Python environment that ran the check?"
     }
   ]
 }

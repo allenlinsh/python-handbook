@@ -1,119 +1,84 @@
 {
-  "title": "Locating a parse error",
+  "title": "Integer conversion and error reporting",
   "slides": [
     {
-      "title": "Which reading causes the failure?",
-      "body": "A sensor file records whole degrees. Convert these strings in order. Predict the values printed before the first error and which item Python never reaches.",
+      "title": "int() raises ValueError on invalid text",
+      "body": "int() converts a string of decimal digits to an integer. It accepts a leading sign and surrounding whitespace. A decimal point is invalid for this conversion.",
       "code": [
-        "readings = [\" +08\\n\", \"-11\", \"7.5\", \"14\"]",
-        "for text in readings:",
+        "lines = [\" +19\\n\", \"-4\", \"3.5\", \"62\"]",
+        "for text in lines:",
         "    print(int(text))"
       ],
-      "takeaway": "If someone had to correct the file, what information would you want in the error message?"
+      "takeaway": "The loop prints 19, then -4. The call on '3.5' raises ValueError, so the loop never asks for '62'."
     },
     {
-      "title": "Number each item as you read it",
-      "body": "Python prints 8 and -11. int() then raises ValueError on '7.5'. enumerate(readings, start=1) pairs each item with its position. It can number a stream as you read it.",
-      "table": [
-        [
-          "Position",
-          "Original text",
-          "Outcome"
-        ],
-        [
-          "1",
-          "' +08\\n'",
-          "8"
-        ],
-        [
-          "2",
-          "'-11'",
-          "-11"
-        ],
-        [
-          "3",
-          "'7.5'",
-          "ValueError"
-        ],
-        [
-          "4",
-          "'14'",
-          "Never requested by the loop"
-        ]
-      ],
-      "takeaway": "The number 3 identifies the item. The original text explains what the person editing the file needs to change."
-    },
-    {
-      "title": "One error can explain another",
-      "body": "A failed lookup below raises KeyError. The caller needs to know which crate has an unknown label. The words raise ... from ... attach the lookup error as the explicit cause of a new exception.",
+      "title": "enumerate() attaches a number to each line",
+      "body": "Use start=1 when the person reading the input numbers its first line as 1. repr() shows the original string, including spaces and line endings.",
       "code": [
-        "labels = {\"O\": \"oak\"}",
+        "lines = [\" +19\\n\", \"-4\", \"3.5\", \"62\"]",
+        "for number, text in enumerate(lines, start=1):",
+        "    print(number, repr(text))"
+      ],
+      "takeaway": "The third print produces 3 '3.5'. A useful conversion error can include both the line number and the text."
+    },
+    {
+      "title": "An exception can retain its original cause",
+      "body": "An exception is the object Python raises when an operation fails. A new message can add context. The expression raise ... from ... also attaches the original exception to the new one.",
+      "code": [
         "try:",
-        "    tree = labels[\"Z\"]",
-        "except KeyError as cause:",
-        "    raise ValueError(\"crate 6 has unknown label Z\") from cause"
+        "    int(\"3.5\")",
+        "except ValueError as original:",
+        "    raise RuntimeError(\"invalid count in column 7\") from original"
       ],
-      "takeaway": "A caller catching the ValueError can inspect its __cause__ to recover the original KeyError."
+      "takeaway": "Python reports ValueError, followed by RuntimeError. A program catching that RuntimeError can read its __cause__ to inspect the original ValueError."
     },
     {
-      "title": "Two operations can raise ValueError",
-      "body": "A data source can fail before it returns its next item. Create this iterator, then call next(items) twice. Notice which operation raises the second time.",
+      "title": "Fetching a line can also raise ValueError",
+      "body": "A for loop first asks the input for its next value, then runs its body. This example makes those requests explicit. The second request fails before there is any text to convert.",
       "code": [
-        "def samples():",
-        "    yield \"21\"",
-        "    raise ValueError(\"sensor offline\")",
-        "",
-        "items = samples()",
-        "print(next(items))",
-        "print(next(items))"
+        "def lines():",
+        "    yield \"19\"",
+        "    raise ValueError(\"read interrupted\")",
+        "source = lines()",
+        "print(next(source))",
+        "print(next(source))"
       ],
-      "takeaway": "The second next() raises before any string reaches a converter. A try block around the entire loop would catch both kinds of failure."
+      "takeaway": "This prints 19 once, then raises ValueError('read interrupted'). An except around only int(text) will leave the source error alone."
     },
     {
-      "title": "The first failure ends the read",
-      "body": "A parser has seen one valid line. Its next input is just a tab. Calling int() on a blank line raises ValueError. The following line would trigger another sensor read.",
+      "title": "The location of the failure determines the message",
+      "body": "Consider one loop that receives a line at a time. The line number belongs to a string the source actually delivered.",
       "table": [
         [
-          "Event",
-          "What the parser can know"
+          "Operation",
+          "Outcome",
+          "What the caller should receive"
         ],
         [
-          "Input yields '16'",
-          "Line 1 converts to 16."
+          "int(' +19')",
+          "19",
+          "A valid count."
         ],
         [
-          "Input yields '\\t'",
-          "Line 2 exists but has no integer."
+          "int('\\t')",
+          "ValueError",
+          "A line error containing the tab and its position."
         ],
         [
-          "Parser raises its line error",
-          "The caller can inspect the cause."
-        ],
-        [
-          "Input would yield '93'",
-          "This read should never happen."
+          "next(source) raises",
+          "No line arrived",
+          "The same exception object the source raised."
         ]
       ],
-      "takeaway": "An assertion about the error message alone cannot detect an unnecessary third read."
+      "takeaway": "Exercise 11 uses CountParseError for invalid text. Raising it on the first bad line also leaves later lines unread."
     },
     {
-      "title": "Design two tests with different failures",
-      "body": "For exercise 11, compare a bad reading with a broken source. Write down which exception should reach the caller in each case and what evidence you would check.",
-      "table": [
-        [
-          "Input",
-          "What goes wrong?"
-        ],
-        [
-          "['+23', '', '19']",
-          "The second string has no integer."
-        ],
-        [
-          "An iterator yields '23', then raises ValueError('lost connection').",
-          "The second string never arrives."
-        ]
+      "title": "The next line after a parse error",
+      "body": "Pass this iterator to parse_counts and catch CountParseError. Look at the iterator immediately afterward.",
+      "code": [
+        "source = iter([\" +18\", \"invalid\", \"70\", \"91\"])"
       ],
-      "takeaway": "Which case needs a line number? In which case could you test that the caller received the exact same exception object?"
+      "takeaway": "Which string should next(source) return after the exception?"
     }
   ]
 }

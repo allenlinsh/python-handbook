@@ -1,142 +1,127 @@
 {
-  "title": "Sort keys and stable ties",
+  "title": "Sorting with keys and ties",
   "slides": [
     {
-      "title": "Which ticket appears first?",
-      "body": "A station board lists routes by departure hour, earliest first. For the same hour it lists the larger bus first. If both numbers match, the tickets stay in arrival order. Predict the displayed route names.",
+      "title": "A sort key selects the value Python compares",
+      "body": "sorted() returns a new list in ascending order. Give it a key function to choose which part of each record determines its order. Here each record contains a file name and a page count.",
+      "code": [
+        "files = [(\"z.pdf\", 8), (\"b.pdf\", 1), (\"a.pdf\", 8)]",
+        "def pages(file):",
+        "    return file[1]",
+        "",
+        "print(sorted(iter(files), key=pages))",
+        "# [('b.pdf', 1), ('z.pdf', 8), ('a.pdf', 8)]"
+      ],
+      "takeaway": "The one-page file comes first. The iterator is now exhausted. The original files list still has its three records in input order."
+    },
+    {
+      "title": "Equal keys keep their input order",
+      "body": "Both z.pdf and a.pdf have the key 8. A stable sort preserves the relative order of records with equal keys. Their file names play no part in the comparison.",
       "table": [
         [
-          "Arrival order",
-          "Route",
-          "Hour",
-          "Seats"
+          "Input position",
+          "File",
+          "Page count",
+          "Position after sorting"
         ],
         [
           "1",
-          "Elm",
-          "15",
-          "30"
+          "z.pdf",
+          "8",
+          "2"
         ],
         [
           "2",
-          "Pine",
-          "12",
-          "22"
+          "b.pdf",
+          "1",
+          "1"
         ],
         [
           "3",
-          "Oak",
-          "15",
-          "42"
-        ],
-        [
-          "4",
-          "Ash",
-          "15",
-          "42"
+          "a.pdf",
+          "8",
+          "3"
         ]
       ],
-      "takeaway": "Which single comparison decides the first ticket, even though it has the fewest seats?"
+      "takeaway": "z.pdf stays ahead of a.pdf because z.pdf appeared first. A repeated record also keeps its place among equal keys."
     },
     {
-      "title": "Each field resolves a narrower tie",
-      "body": "Pine leaves at 12. All other routes leave at 15. Within that group, 42 seats ranks ahead of 30. Oak and Ash still tie. A stable sort keeps them in arrival order.",
+      "title": "A tuple compares one field at a time",
+      "body": "Add a copy count to each file record. If the key is (pages, copies), Python compares pages first. It compares copies only when the page counts match.",
+      "code": [
+        "print((1, 9) < (8, 2))  # True",
+        "print((8, 2) < (8, 5))  # True",
+        "print((8, 5) < (8, 2))  # False"
+      ],
+      "takeaway": "With ordinary ascending tuple order, eight pages and two copies precede eight pages and five copies."
+    },
+    {
+      "title": "A negative numeric key reverses one comparison",
+      "body": "To order equal-length files by decreasing copy count, compare negative counts. A count of 5 becomes -5, which sorts before -2. The page counts stay positive, so the one-page file still comes first.",
       "table": [
         [
-          "Position",
-          "Route",
-          "Reason"
+          "File",
+          "Pages",
+          "Copies",
+          "Ascending key (pages, -copies)"
         ],
         [
+          "b.pdf",
           "1",
-          "Pine",
-          "Earliest hour"
+          "9",
+          "(1, -9)"
         ],
         [
+          "a.pdf",
+          "8",
+          "5",
+          "(8, -5)"
+        ],
+        [
+          "z.pdf",
+          "8",
           "2",
-          "Oak",
-          "42 seats, arrived before Ash"
-        ],
-        [
-          "3",
-          "Ash",
-          "42 seats"
-        ],
-        [
-          "4",
-          "Elm",
-          "30 seats"
+          "(8, -2)"
         ]
       ],
-      "takeaway": "Oak appears before Ash even though Ash comes first alphabetically. Neither name affects the sort."
+      "takeaway": "reverse=True would also put eight pages ahead of one. Changing only the copy count keeps the page order."
     },
     {
-      "title": "A key selects what Python compares",
-      "body": "sorted() accepts an iterable and returns a new list. Its key function takes one item and returns a value for comparison. Here a word's length determines its place.",
-      "code": [
-        "calls = ['mango', 'kiwi', 'fig', 'pear']",
-        "by_length = sorted(iter(calls), key=len)",
-        "print(by_length)",
-        "print(calls)"
-      ],
-      "takeaway": "The result is ['fig', 'kiwi', 'pear', 'mango']. The input list keeps its original order."
-    },
-    {
-      "title": "Python compares tuple entries in order",
-      "body": "A warehouse sorts shelf coordinates. Python compares aisle numbers first, then bin numbers if the aisles match. This makes a tuple useful as a sort key.",
-      "code": [
-        "print((11, 90) < (14, 20))",
-        "print((11, 90) < (11, 20))",
-        "print((11, 90) == (11, 90))"
-      ],
-      "takeaway": "The results are True, False and True. Once two entries differ, later entries cannot change that comparison."
-    },
-    {
-      "title": "reverse=True applies to the whole key",
-      "body": "Setting reverse=True orders both fields backwards. The second example uses lambda to define a one-line function that returns the negative seat count. Predict which hour leads the first list and which count leads the second.",
-      "code": [
-        "tickets = [(15, 30), (12, 22), (15, 42)]",
-        "print(sorted(tickets, reverse=True))",
-        "print(sorted([30, 22, 42], key=lambda seats: -seats))"
-      ],
-      "takeaway": "The second print orders seat counts 42, 30, 22. A numeric key can change direction for one field."
-    },
-    {
-      "title": "Which orders can you rule out?",
-      "body": "A review queue puts the most severe report first. Equal severities use the earliest submission minute. With both numbers equal, reports stay in arrival order. Write the queue by hand before choosing a key.",
+      "title": "Practice with a different ranking rule",
+      "body": "For this print queue, larger page counts come first. When page counts match, print the job with fewer copies first. If both numbers match, keep arrival order.",
       "table": [
         [
           "Arrival",
-          "Report",
-          "Severity",
-          "Minute"
+          "File",
+          "Pages",
+          "Copies"
         ],
         [
           "1",
-          "Violet",
-          "7",
-          "34"
+          "z.pdf",
+          "8",
+          "5"
         ],
         [
           "2",
-          "Cedar",
-          "9",
-          "47"
+          "b.pdf",
+          "12",
+          "9"
         ],
         [
           "3",
-          "Ash",
-          "7",
-          "34"
+          "a.pdf",
+          "8",
+          "5"
         ],
         [
           "4",
-          "Mica",
-          "9",
-          "32"
+          "m.pdf",
+          "12",
+          "2"
         ]
       ],
-      "takeaway": "What would go wrong if the report name became one more part of the key?"
+      "takeaway": "In what order should these four jobs print?"
     }
   ]
 }

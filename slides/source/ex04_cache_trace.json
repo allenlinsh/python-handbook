@@ -1,147 +1,122 @@
 {
-  "title": "Tracking recent use in a cache",
+  "title": "Cache reads, writes and eviction",
   "slides": [
     {
-      "title": "Which recording leaves memory?",
-      "body": "An audio editor can hold three recordings in memory. When a new recording needs space, it removes the one used least recently. Reading a stored recording counts as a use.",
+      "title": "A cache stores values under keys",
+      "body": "A cache holds up to a fixed number of key-value pairs. This exercise requires a positive capacity. A read returns the stored integer when the key exists (a hit), or None when it is absent (a miss).",
+      "code": [
+        "values = {\"Q\": 0, \"R\": 24, \"S\": 35}",
+        "print(values.get(\"Q\"))",
+        "print(values.get(\"T\"))"
+      ],
+      "takeaway": "This prints 0, then None. The first read is a hit because Q exists, even though its stored value is zero."
+    },
+    {
+      "title": "The oldest use determines which key leaves",
+      "body": "A three-slot cache holds Q, R and S in the order they were written. Each successful read or write counts as a use. When a new key needs a slot, remove the key whose last use was earliest.",
       "table": [
         [
-          "Initial load order",
-          "What the editor does next"
+          "Operation",
+          "Keys from oldest use to newest",
+          "Reason"
         ],
         [
-          "Rain, Bell, Wind",
-          "Plays Rain"
+          "Start",
+          "Q, R, S",
+          "Q was written first."
         ],
         [
+          "Read Q",
+          "R, S, Q",
+          "Reading Q makes it newest."
+        ],
+        [
+          "Read absent T",
+          "R, S, Q",
+          "A miss leaves the order unchanged."
+        ],
+        [
+          "Write U = 46",
+          "S, Q, U",
+          "R leaves to make space."
+        ]
+      ],
+      "takeaway": "Q entered before R, but the later read of Q made R the least recently used key."
+    },
+    {
+      "title": "A dictionary lookup preserves insertion order",
+      "body": "A dictionary remembers when you first added each key. Looking up Q retrieves its value. That lookup does nothing to record when you last read Q.",
+      "code": [
+        "values = {\"Q\": 0, \"R\": 24, \"S\": 35}",
+        "print(values[\"Q\"])",
+        "print(list(values))"
+      ],
+      "takeaway": "This prints 0, then ['Q', 'R', 'S']. After that read, the cache needs the order R, S, Q."
+    },
+    {
+      "title": "Moving a key changes its position",
+      "body": "Here a list stores the keys from oldest use to newest. For a key already in the list, remove() takes out its old entry. append() adds it at the end.",
+      "code": [
+        "order = [\"Q\", \"R\", \"S\"]",
+        "order.remove(\"Q\")",
+        "order.append(\"Q\")",
+        "print(order)"
+      ],
+      "takeaway": "This prints ['R', 'S', 'Q']. All three keys remain in the list."
+    },
+    {
+      "title": "Overwriting a key uses its existing slot",
+      "body": "Start from the order R, S, Q shown on the previous slide. Writing a new value for R changes both its value and the time of its last use. It still occupies just one slot.",
+      "table": [
+        [
+          "Operation",
+          "Read result",
+          "Keys from oldest use to newest"
+        ],
+        [
+          "Write R = 62",
           "",
-          "Tries to play an absent track, Surf"
+          "S, Q, R"
         ],
         [
+          "Read R",
+          "62",
+          "S, Q, R"
+        ],
+        [
+          "Write U = 46",
           "",
-          "Loads Horn"
+          "Q, R, U"
         ]
       ],
-      "takeaway": "Before Horn loads, rank the stored recordings from least to most recently used. Which one leaves?"
+      "takeaway": "Only the write of U removes a key. The cache already had R and needed a new slot for U."
     },
     {
-      "title": "A successful read changes the order",
-      "body": "Use the leftmost position for the least recently used recording. A failed request has no effect on this order.",
+      "title": "Read results and evicted keys",
+      "body": "Start with an empty cache that holds two keys. Keep two lists as you read the operations in order. One records every read result. The other records each key removed to make room.",
       "table": [
         [
-          "Just after",
-          "Oldest use first",
-          "Recording removed"
-        ],
-        [
-          "Loading the original three",
-          "Rain, Bell, Wind",
-          "None"
-        ],
-        [
-          "Playing Rain",
-          "Bell, Wind, Rain",
-          "None"
-        ],
-        [
-          "Looking for Surf",
-          "Bell, Wind, Rain",
-          "None"
-        ],
-        [
-          "Loading Horn",
-          "Wind, Rain, Horn",
-          "Bell"
-        ]
-      ],
-      "takeaway": "Bell leaves even though Rain entered memory first. The later play makes Rain more recent."
-    },
-    {
-      "title": "Python preserves insertion order",
-      "body": "A dictionary lookup returns a value. Python also lets you inspect the order of its keys. Predict the two lists printed below.",
-      "code": [
-        "levels = {\"mix\": 18, \"voice\": 24, \"strings\": 35}",
-        "print(list(levels))",
-        "volume = levels[\"mix\"]",
-        "levels[\"voice\"] = 28",
-        "print(list(levels))"
-      ],
-      "takeaway": "Both lists show mix, voice, strings. If accesses must change the order, your program needs to record them."
-    },
-    {
-      "title": "Moving an existing item to the end",
-      "body": "A rehearsal playlist moves a requested track to the end. Here the track already exists. Trace the two list operations and watch what happens to the length.",
-      "code": [
-        "playlist = [\"bells\", \"harbor\", \"rain\"]",
-        "playlist.remove(\"harbor\")",
-        "playlist.append(\"harbor\")",
-        "print(playlist)"
-      ],
-      "takeaway": "The result is ['bells', 'rain', 'harbor']. Which operation on a cache would leave this order alone?"
-    },
-    {
-      "title": "An overwrite uses the same slot",
-      "body": "Suppose a three-slot cache holds tracks in the order Wind, Rain, Horn, oldest first. The editor replaces Rain's volume with 73, then adds Drum. Follow the size and order separately.",
-      "table": [
-        [
-          "Action",
-          "Oldest use first",
-          "Occupancy"
-        ],
-        [
-          "Initial state",
-          "Wind, Rain, Horn",
-          "3"
-        ],
-        [
-          "Set Rain to 73",
-          "Wind, Horn, Rain",
-          "3"
-        ],
-        [
-          "Add Drum",
-          "Horn, Rain, Drum",
-          "3"
-        ]
-      ],
-      "takeaway": "The overwrite makes Rain recent. Drum needs a new slot, so it removes Wind."
-    },
-    {
-      "title": "A stored zero is a successful read",
-      "body": "A silent track has a valid stored volume of zero. Compare looking up a missing track with looking up the silent one. Both outcomes count as false in an if condition.",
-      "code": [
-        "levels = {\"solo\": 0}",
-        "print(\"solo\" in levels, levels.get(\"solo\"))",
-        "print(\"duet\" in levels, levels.get(\"duet\"))"
-      ],
-      "takeaway": "The prints give True 0 and False None. Only the first read should update recent use."
-    },
-    {
-      "title": "Two logs for a new trace",
-      "body": "For replay_cache, try a fresh cache with two slots. Keep one list of read results and a separate list of keys removed to make room. Predict both before running your implementation.",
-      "table": [
-        [
-          "In order",
+          "Step",
           "Operation"
         ],
         [
           "1 and 2",
-          "Store harp = 61, then flute = 83"
+          "Write K = 19, then write M = 28."
         ],
         [
-          "3",
-          "Overwrite harp with 95"
-        ],
-        [
-          "4",
-          "Read the absent cello"
+          "3 and 4",
+          "Read K, then read the absent P."
         ],
         [
           "5 and 6",
-          "Store drum = 72, then read flute"
+          "Write P = 47, then overwrite P with 64."
+        ],
+        [
+          "7",
+          "Read P."
         ]
       ],
-      "takeaway": "Which operation first removes a key? What should a fresh cache do with a first read of harp?"
+      "takeaway": "What are the two lists after step 7?"
     }
   ]
 }

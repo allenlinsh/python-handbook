@@ -1,149 +1,114 @@
 {
-  "title": "Binary search for a boundary",
+  "title": "Binary search for an insertion position",
   "slides": [
     {
-      "title": "Which release first accepted a file?",
-      "body": "Eight releases tested the same file. Once a release accepted the file, every later release did too. You can inspect one numbered release at a time. Your first check finds a pass at index 4.",
-      "table": [
-        [
-          "Release index",
-          "0 through 3",
-          "4",
-          "5 through 7"
-        ],
-        [
-          "Observed",
-          "Unknown",
-          "Pass",
-          "Unknown"
-        ]
-      ],
-      "takeaway": "Which release indices can still contain the first pass? Could it be 4 itself?"
-    },
-    {
-      "title": "A passing release keeps its place",
-      "body": "Track the possible answer positions, including both ends. Position 8 means every release failed. Each observation below narrows those positions while keeping the first pass possible.",
-      "table": [
-        [
-          "Before checking",
-          "Probe and result",
-          "Possible first pass afterward"
-        ],
-        [
-          "0 through 8",
-          "4 passes",
-          "0 through 4"
-        ],
-        [
-          "0 through 4",
-          "2 fails",
-          "3 through 4"
-        ],
-        [
-          "3 through 4",
-          "3 passes",
-          "3 only"
-        ]
-      ],
-      "takeaway": "A pass at 4 ruled out later positions. A failure at 2 ruled out position 2 and every earlier one."
-    },
-    {
-      "title": "Why an exact match is insufficient",
-      "body": "Imagine receiving several tickets stamped with the same time. You want to insert a new ticket ahead of all existing tickets with its stamp. Python indices count from zero.",
+      "title": "An insertion position can be between values",
+      "body": "In an ascending sequence, the leftmost insertion position is the first index whose value is at least the target. Indices start at zero. For the target 18, index 1 is the first position that qualifies.",
       "code": [
-        "stamps = (11, 16, 16, 16, 25, 41)",
-        "print(list(enumerate(stamps)))"
+        "values = (12, 18, 18, 24, 31, 46, 52)",
+        "print(values[0], values[1], values[2])"
       ],
-      "takeaway": "A probe at index 3 sees 16. The first 16 sits at index 1, so finding one copy leaves the boundary unresolved."
+      "takeaway": "The output is 12 18 18. Inserting before index 1 places a new 18 ahead of both existing copies."
     },
     {
-      "title": "The answer can lie past the last item",
-      "body": "One shelf holds four books ordered by height. Imagine placing a card just before the first book tall enough to qualify. There are five positions for the card.",
+      "title": "One middle read rules out several positions",
+      "body": "There are eight possible answers for these seven values, from index 0 through 7. Index 7 means every value is below the target. Read the middle of the possible range. For target 18 the first read is values[3], which is 24.",
       "table": [
         [
-          "Shelf heights",
-          "Card threshold",
-          "Card position",
+          "Positions before the read",
+          "Value at the middle",
+          "Positions still possible"
+        ],
+        [
+          "0 through 7",
+          "values[3] is 24",
+          "0 through 3"
+        ],
+        [
+          "0 through 3",
+          "values[1] is 18",
+          "0 through 1"
+        ],
+        [
+          "0 through 1",
+          "values[0] is 12",
+          "1 only"
+        ]
+      ],
+      "takeaway": "After the first read, the answer could still be index 3 or an earlier index. Any later index is ruled out."
+    },
+    {
+      "title": "The final read must shrink the range",
+      "body": "Continue the search for 18. Only positions 0 and 1 remain. Integer division with // rounds the midpoint down to 0. Reading index 0 gives 12, so position 0 cannot be the answer.",
+      "code": [
+        "values = (12, 18, 18, 24, 31, 46, 52)",
+        "left, right = 0, 1",
+        "middle = (left + right) // 2",
+        "print(middle, values[middle])"
+      ],
+      "takeaway": "This prints 0 12. Keeping 0 as the left endpoint would repeat the same read. Excluding it leaves only position 1."
+    },
+    {
+      "title": "The endpoint is a possible answer",
+      "body": "Use the same sequence. For a target between two values, the answer is the index of the larger value. If every value is smaller, the answer is the length. That position has no element to read.",
+      "table": [
+        [
+          "Target",
+          "Insertion position",
           "Reason"
         ],
         [
-          "12, 18, 29, 35",
-          "10",
+          "7",
           "0",
-          "The first book qualifies."
+          "12 already qualifies."
         ],
         [
-          "12, 18, 29, 35",
           "20",
-          "2",
-          "29 is the first qualifying height."
+          "3",
+          "18 is too small. 24 qualifies."
         ],
         [
-          "12, 18, 29, 35",
-          "40",
-          "4",
-          "Every book is shorter."
-        ],
-        [
-          "Empty shelf",
-          "15",
-          "0",
-          "Only one position exists."
+          "80",
+          "7",
+          "All seven values are smaller."
         ]
       ],
-      "takeaway": "Position 4 names a valid boundary on the four-book shelf. Reading the item at index 4 would raise IndexError."
+      "takeaway": "An empty sequence has only position 0. Its insertion position is known without reading an element."
     },
     {
-      "title": "How far does one probe get you?",
-      "body": "If the possible answer positions cover both endpoints, the middle position divides the range. Integer division gives an integer index. A slice of a list would copy items before you even inspect their values.",
-      "code": [
-        "left, right = 13, 28",
-        "probe = (left + right) // 2",
-        "print(probe)",
-        "left, right = 20, 21",
-        "print((left + right) // 2)"
-      ],
-      "takeaway": "The midpoint is 20. If only positions 20 and 21 remain, what must change after checking position 20?"
-    },
-    {
-      "title": "How many reads does halving require?",
-      "body": "For 32 releases, the first pass has 33 possible positions, including the position after the last release. A middle probe leaves at most half the candidates, rounded up.",
+      "title": "Halving the range limits the number of reads",
+      "body": "The worked search reduced eight possible answers to four, then two, then one. Twice as many possible positions require just one more middle read. This is logarithmic growth.",
       "table": [
         [
-          "Number of probes",
-          "Maximum positions still possible"
+          "Number of values",
+          "Possible insertion positions",
+          "Maximum middle reads"
         ],
         [
-          "0",
-          "33"
+          "7",
+          "8",
+          "3"
         ],
         [
-          "1",
-          "17"
+          "15",
+          "16",
+          "4"
         ],
         [
-          "2",
-          "9"
-        ],
-        [
-          "3",
+          "31",
+          "32",
           "5"
-        ],
-        [
-          "6",
-          "1"
         ]
       ],
-      "takeaway": "Six indexed reads suffice in this example. Keeping only the endpoints avoids copying inputs as the interval shrinks."
+      "takeaway": "The search needs only two endpoints and one index. Taking a list slice each time would copy part of the input."
     },
     {
-      "title": "A boundary you can test by hand",
-      "body": "For each target, sketch the position separating smaller readings from readings that meet the target. Then choose a middle index and explain which positions its value rules out.",
+      "title": "Practice with three equal values",
+      "body": "The target is 31. Begin with possible positions 0 through 7. For each read, take the middle index rounded down.",
       "code": [
-        "readings = (14, 22, 37, 37, 37, 46, 55)",
-        "targets = (12, 37, 42, 60)"
+        "values = (13, 20, 31, 31, 31, 48, 60)"
       ],
-      "takeaway": "Which target exposes stopping on equality? Which exposes reading beyond the end? How would you notice a probe that repeats forever?"
+      "takeaway": "Which indices do you read, in order, before only the leftmost insertion position remains?"
     }
   ]
 }

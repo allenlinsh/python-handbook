@@ -1,131 +1,105 @@
 {
-  "title": "What happens inside with",
+  "title": "Context managers and cleanup",
   "slides": [
     {
-      "title": "When does a with block act?",
-      "body": "redirect_stdout is a context manager. It temporarily sends printed text to a different destination. Creating the manager, entering the block and leaving the block are three separate events. Predict which message the buffer receives.",
+      "title": "with runs code when a block starts and ends",
+      "body": "A context manager is an object that defines what happens on entry to a with block and on exit. redirect_stdout temporarily sends print output to a text buffer. StringIO creates that buffer in memory.",
       "code": [
         "from contextlib import redirect_stdout",
         "from io import StringIO",
         "buffer = StringIO()",
-        "session = redirect_stdout(buffer)",
-        "print(\"ready\")",
-        "with session:",
-        "    print(\"gust 38\")"
+        "manager = redirect_stdout(buffer)",
+        "print(\"before\")",
+        "with manager:",
+        "    print(\"inside\")"
       ],
-      "takeaway": "After the block, where will print(\"finished\") write?"
+      "takeaway": "The terminal shows before. The buffer now contains 'inside\\n'. Creating manager by itself left the terminal output unchanged."
     },
     {
-      "title": "Entry and exit change where print writes",
-      "body": "The previous example stores only 'gust 38\\n' in the buffer. Creating the manager leaves output alone. Entering it redirects output. Leaving it restores the earlier destination.",
-      "table": [
-        [
-          "Moment",
-          "Destination of print"
-        ],
-        [
-          "After creating session",
-          "Original output"
-        ],
-        [
-          "Inside with session",
-          "buffer"
-        ],
-        [
-          "After leaving the block",
-          "Original output"
-        ]
-      ],
-      "takeaway": "A with block calls the manager's entry and exit methods. Each method has its own job."
-    },
-    {
-      "title": "Which object follows as?",
-      "body": "The name after as receives the value returned by the entry method. nullcontext is a standard-library example that hands the caller a chosen value and does nothing on exit.",
+      "title": "as names the value returned on entry",
+      "body": "Continue with the same buffer. redirect_stdout returns that buffer when the block starts. The is operator checks whether two names refer to the same object.",
       "code": [
-        "from contextlib import nullcontext",
-        "",
-        "measurements = []",
-        "scope = nullcontext(measurements)",
-        "with scope as active:",
-        "    active.append(38)",
-        "    print(active is measurements)"
+        "with redirect_stdout(buffer) as active:",
+        "    same_object = active is buffer",
+        "    print(\"second\")",
+        "print(same_object)",
+        "print(repr(buffer.getvalue()))"
       ],
-      "takeaway": "The expression prints True because active names the same list. An equal copy would fail that identity check."
+      "takeaway": "The terminal prints True, then 'inside\\nsecond\\n'. Output returns to the terminal when the block ends."
     },
     {
-      "title": "A generator can define a context manager",
-      "body": "The contextmanager decorator turns a generator function into a manager factory. Entry runs the generator up to yield. On normal exit, it resumes after yield. This example traces one visit to a room.",
+      "title": "yield separates entry from normal exit",
+      "body": "The contextmanager decorator lets a generator define a context manager. Calling trace() creates the manager. Entering the block runs its body up to yield. A normal exit resumes it after yield.",
       "code": [
         "from contextlib import contextmanager",
         "@contextmanager",
-        "def visit():",
-        "    print(\"arrive\")",
-        "    yield \"studio\"",
-        "    print(\"leave\")"
+        "def trace():",
+        "    print(\"enter\")",
+        "    yield",
+        "    print(\"exit\")"
       ],
-      "takeaway": "A with block that prints the value from visit() displays arrive, studio and leave on separate lines."
+      "takeaway": "A with trace() block that prints \"body\" displays enter, body, then exit on three lines."
     },
     {
-      "title": "Which statement survives an error?",
-      "body": "An exception in a managed block returns to the generator at yield. A statement after yield can be skipped. Test the independent finally rule on this conversion error and predict which message appears.",
+      "title": "finally runs even when the body raises",
+      "body": "If a with block raises an exception, a generator-based manager receives that exception at yield. Ordinary code after yield can be skipped. This shorter example shows how finally behaves during an exception.",
       "code": [
         "try:",
-        "    int(\"rain\")",
-        "    print(\"converted\")",
+        "    raise LookupError(\"missing count\")",
         "finally:",
-        "    print(\"attempt finished\")"
+        "    print(\"cleanup\")"
       ],
-      "takeaway": "The finally block prints before ValueError reaches the caller. A successful cleanup lets that same exception continue."
+      "takeaway": "The print runs once. After finally finishes, Python propagates the original LookupError('missing count')."
     },
     {
-      "title": "What if entry fails?",
-      "body": "Python calls the exit method only after entry succeeds. Compare three runs of one with statement. The last run fails before there is an object to give the block.",
+      "title": "An entry failure skips the block",
+      "body": "Python calls the exit method only if the entry method completed. An opener that raises never hands the body an object to use.",
       "table": [
         [
-          "Run",
-          "Did entry finish?",
-          "Does Python call exit?"
+          "Event",
+          "Body starts?",
+          "Exit method runs?"
         ],
         [
-          "Body returns normally",
+          "Entry succeeds, body finishes",
           "Yes",
           "Yes"
         ],
         [
-          "Body raises LookupError",
+          "Entry succeeds, body raises",
           "Yes",
           "Yes"
         ],
         [
-          "Entry raises OSError",
+          "Entry raises",
           "No",
           "No"
         ]
       ],
-      "takeaway": "The position where an error occurs determines which cleanup code can run."
+      "takeaway": "Exercise 12 requires the successful opener to run on entry. Its returned object must reach the body and close once on exit."
     },
     {
-      "title": "Trace a failed recorder",
-      "body": "A manager accepts a function that opens a recorder. The recorder writes one reading, then a second write raises a particular OSError object. Sketch the events a pytest check should observe.",
+      "title": "Cleanup after a failed write",
+      "body": "A test records calls to the opener, writes and close. Constructing the manager records nothing. The opener succeeds, and close succeeds when called.",
       "table": [
         [
-          "Experiment",
-          "What would you record?"
+          "Step",
+          "Action"
         ],
         [
-          "Construct the manager, then pause",
-          "Calls to open the recorder so far"
+          "1",
+          "Enter the with block."
         ],
         [
-          "Enter, then let the second write fail",
-          "Object handed to the block and cleanup calls"
+          "2",
+          "Call write once. The write raises OSError."
         ],
         [
-          "Repeat with an opener that fails",
-          "Whether any code in the body runs"
+          "3",
+          "Catch that error outside the block."
         ]
       ],
-      "takeaway": "Which event should happen exactly once? How would you check that the caller received the original error?"
+      "takeaway": "What exact sequence of calls should the test have recorded by step 3?"
     }
   ]
 }

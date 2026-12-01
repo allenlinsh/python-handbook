@@ -1,134 +1,136 @@
 {
-  "title": "Stacks and nested operations",
+  "title": "Matching nested brackets with a stack",
   "slides": [
     {
-      "title": "Which operation can finish next?",
-      "body": "An audio editor records when each effect starts and finishes. A second effect can start while the first is active. The editor must finish the inner effect before it can finish the outer one.",
+      "title": "The most recent opening bracket must close first",
+      "body": "In {[8]}, the square brackets are inside the braces. After reading { and [, both are still open. The closing ] finishes the inner pair, leaving the opening { for the final }.",
       "table": [
         [
-          "Record",
-          "Event"
+          "Character just read",
+          "Opening brackets still unmatched, oldest first"
         ],
         [
-          "31",
-          "Start echo"
+          "{",
+          "{"
         ],
         [
-          "32",
-          "Start filter"
+          "[",
+          "{ ["
         ],
         [
-          "33",
-          "Finish echo"
+          "8",
+          "{ ["
         ],
         [
-          "34",
-          "Finish filter"
+          "]",
+          "{"
+        ],
+        [
+          "}",
+          "None"
         ]
       ],
-      "takeaway": "Each name starts and finishes once. At which record would you stop trusting this log?"
+      "takeaway": "Reading the digit 8 leaves the open brackets unchanged."
     },
     {
-      "title": "The most recent start closes first",
-      "body": "A stack keeps unfinished items in order. The last item added is the first one you can remove. Below, the rightmost item is the most recent start.",
-      "table": [
-        [
-          "Record",
-          "Unfinished effects before",
-          "What the event permits"
-        ],
-        [
-          "31",
-          "[]",
-          "Start echo."
-        ],
-        [
-          "32",
-          "[echo]",
-          "Start filter inside echo."
-        ],
-        [
-          "33",
-          "[echo, filter]",
-          "Only filter can finish here."
-        ]
-      ],
-      "takeaway": "The first conflict occurs at record 33. A later finish cannot repair the order."
-    },
-    {
-      "title": "Reading and removing the top item",
-      "body": "A Python list can hold a stack. Index -1 reads the last item. pop() removes that item and returns it. Predict the last print before running these lines.",
+      "title": "A stack records unmatched openings in order",
+      "body": "A stack is a collection where you remove the most recently added item first. A Python list supports this directly. The rightmost item is the top of the stack.",
       "code": [
-        "layers = [\"drums\", \"snare\"]",
-        "layers.append(\"brush\")",
-        "print(layers[-1])",
-        "finished = layers.pop()",
-        "print(finished, layers)"
+        "openings = [\"{\"]",
+        "openings.append(\"[\")",
+        "print(openings[-1])    # [",
+        "print(openings.pop())  # [",
+        "print(openings)        # ['{']"
       ],
-      "takeaway": "The last line prints brush and ['drums', 'snare']. Reading layers[-1] leaves the list intact."
+      "takeaway": "The first print reads the top without removing it. The second removes that item, so only the opening brace remains."
     },
     {
-      "title": "What can remain at the end?",
-      "body": "The position of the first error tells you what went wrong. An unfinished operation becomes an error when the input ends.",
+      "title": "Matching counts can still give the wrong order",
+      "body": "Compare {[8]} with {[8}]. Both strings have one open and one close of each type. The second string fails as soon as } appears while [ is at the top.",
       "table": [
         [
-          "Log from an empty start",
-          "What remains",
+          "Text read so far",
+          "Top opening",
+          "Next character",
           "Result"
         ],
         [
-          "Finish chorus",
-          "[] before finish",
-          "No operation can finish."
+          "{[8",
+          "[",
+          "]",
+          "Matches the top."
         ],
         [
-          "Start chorus, end of input",
-          "[chorus]",
-          "Chorus still needs its finish."
-        ],
-        [
-          "Start chorus, finish chorus",
-          "[]",
-          "All operations finished."
-        ],
-        [
-          "Comment, end of input",
-          "[]",
-          "A comment changes no state."
+          "{[8",
+          "[",
+          "}",
+          "Wrong closing type."
         ]
       ],
-      "takeaway": "Using [-1] or pop() on an empty list raises IndexError. Decide what an empty stack means before inspecting its top."
+      "takeaway": "A count tells you how many openings remain. The stack also tells you which opening the next closing bracket must match."
     },
     {
-      "title": "Depth determines the storage",
-      "body": "Consider 40 effects with 40 matching finishes. Two valid recordings have the same length but use different amounts of memory for unfinished effects.",
+      "title": "An empty stack means different things during a scan",
+      "body": "A closing bracket requires a matching opening. At the end of the string, every opening must already have a match. Reading the top of an empty Python list raises IndexError.",
+      "table": [
+        [
+          "Input",
+          "What happens",
+          "Balanced?"
+        ],
+        [
+          "]",
+          "No opening for the first character.",
+          "False"
+        ],
+        [
+          "{[8]",
+          "The brace remains open at the end.",
+          "False"
+        ],
+        [
+          "[]{}",
+          "Each opening closes in order.",
+          "True"
+        ],
+        [
+          "Empty string",
+          "No bracket needs a match.",
+          "True"
+        ]
+      ],
+      "takeaway": "In this exercise, digits, letters and quote marks leave the stack alone. Brackets inside quotes still count."
+    },
+    {
+      "title": "Storage depends on the deepest nesting",
+      "body": "One pass examines each character once. A string with forty matched pairs can require very different amounts of storage depending on the order of the brackets.",
       "table": [
         [
           "Arrangement",
-          "Events read",
-          "Most effects open at once"
+          "Characters",
+          "Largest number of unmatched openings"
         ],
         [
-          "Start one, finish one, repeat",
+          "[] repeated 40 times",
           "80",
           "1"
         ],
         [
-          "Start all, then finish in reverse order",
+          "40 opening [ followed by 40 closing ]",
           "80",
           "40"
         ]
       ],
-      "takeaway": "One pass examines each event once. The maximum number of open effects determines the largest stack."
+      "takeaway": "For length n and maximum depth d, one visit per character gives O(n) time. Keeping only unmatched openings uses O(d) extra space."
     },
     {
-      "title": "From effect names to bracket types",
-      "body": "Work with this short piece of text on paper. The exercise treats quote marks and letters as ordinary characters. Trace only the characters that change the stack.",
+      "title": "Trace the first mismatch",
+      "body": "Read the example from left to right. The print shows the exact characters to check, including both quote marks. Follow the opening brackets that remain after each character.",
       "code": [
-        "sample = \"<{verb['}']}>\"",
-        "print(sample)"
+        "text = \"log({']'})\"",
+        "print(text)  # log({']'})"
       ],
-      "takeaway": "Which character first conflicts with your stack? Which cases would distinguish a wrong closing type from an unfinished opening?"
+      "takeaway": "Which closing bracket first fails to match the opening at the top of the stack?"
     }
   ]
 }

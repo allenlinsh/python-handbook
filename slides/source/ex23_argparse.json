@@ -2,107 +2,88 @@
   "title": "Parsing command-line arguments",
   "slides": [
     {
-      "title": "A shell command becomes a list of strings",
-      "body": "A poster tool accepts a caption and a rotation angle. The shell groups quoted words into one argument. Python receives each number as text until something converts it.",
+      "title": "Command-line arguments start as strings",
+      "body": "A shell splits a command into arguments. Quotation marks keep a file name containing a space in one argument. Python receives the arguments as strings.",
       "code": [
-        "# Terminal command: poster \"Lake Road\" --angle 90",
-        "words = [\"Lake Road\", \"--angle\", \"90\"]",
-        "print(len(words), type(words[-1]).__name__)"
+        "# Shell command: resize \"team photo.png\" --width 320",
+        "words = [\"team photo.png\", \"--width\", \"320\"]",
+        "print(len(words))",
+        "print(repr(words[-1]))"
       ],
-      "takeaway": "Predict both printed values. What would removing the shell quotes change?"
+      "takeaway": "The outputs are 3 and '320'. To use the width in arithmetic, the parser must convert that string to an integer."
     },
     {
-      "title": "The parser assigns names and types",
-      "body": "The previous example prints 3 and str. argparse turns a list of arguments into a Namespace, an object whose attributes hold the parsed values. This parser converts the angle to an integer.",
+      "title": "argparse assigns values to names",
+      "body": "A positional argument gets its value by position. An option such as --width takes the value after its name. parse_args returns a Namespace, an object whose attributes hold the parsed values.",
       "code": [
         "import argparse",
-        "parser = argparse.ArgumentParser(prog=\"poster\")",
-        "parser.add_argument(\"caption\")",
-        "parser.add_argument(\"--angle\", type=int, default=45)",
-        "poster = parser.parse_args([\"Lake Road\", \"--angle\", \"90\"])",
-        "print(poster.caption, poster.angle // 2)"
+        "parser = argparse.ArgumentParser(prog=\"resize\")",
+        "parser.add_argument(\"image\")",
+        "parser.add_argument(\"--width\", type=int, default=160)",
+        "words = [\"team photo.png\", \"--width\", \"320\"]",
+        "args = parser.parse_args(words)",
+        "print(args.image, args.width + 1)"
       ],
-      "takeaway": "This prints Lake Road 45. Omitting the angle uses the declared default. A path or caption can stay an ordinary string."
+      "takeaway": "The output is team photo.png 321. Parsing the image name stores the string without opening the file."
     },
     {
-      "title": "Conversion and permitted values",
-      "body": "Suppose a dial accepts whole numbers from 0 through 8. Integer conversion can succeed even when a value is outside the permitted range.",
+      "title": "A flag records whether it appeared",
+      "body": "Extend the same parser with a flag named --dry-run. action='store_true' makes it False when absent and True when present. argparse turns the hyphen into an underscore in the attribute name.",
+      "code": [
+        "parser.add_argument(\"--dry-run\", action=\"store_true\")",
+        "args = parser.parse_args([\"team photo.png\"])",
+        "print(args.width, args.dry_run)",
+        "args = parser.parse_args([\"team photo.png\", \"--dry-run\"])",
+        "print(args.width, args.dry_run)"
+      ],
+      "takeaway": "The two lines are 160 False and 160 True. Neither call supplies --width, so both use the default."
+    },
+    {
+      "title": "An integer can fall outside the allowed range",
+      "body": "Suppose resize supports widths 160 and 320. On the --width declaration, type=int converts the string and choices=[160, 320] restricts the result. argparse checks the choices after conversion.",
       "table": [
         [
-          "Input token",
-          "Integer conversion",
-          "Allowed by dial?"
+          "Value following --width",
+          "After int conversion",
+          "Result"
         ],
         [
-          "6",
-          "6",
-          "Yes"
+          "'320'",
+          "320",
+          "Allowed"
         ],
         [
-          "0",
-          "0",
-          "Yes"
+          "'319'",
+          "319",
+          "Outside the allowed choices"
         ],
         [
-          "12",
-          "12",
-          "No"
-        ],
-        [
-          "3.5",
-          "Fails",
-          "No"
+          "'wide'",
+          "Conversion fails",
+          "Invalid integer"
         ]
       ],
-      "takeaway": "choices handles a fixed set. For a rule checked after conversion, parser.error(message) reports a command-line usage error."
+      "takeaway": "For a rule such as “any positive integer,” parser.error(message) can report the range error after parsing."
     },
     {
-      "title": "Some options take no following value",
-      "body": "A switch records whether its name appeared. With action=\"store_true\", argparse stores a Boolean. In an option name, a hyphen becomes an underscore in the resulting attribute.",
+      "title": "Invalid input has an exit status",
+      "body": "By default, argparse writes an explanation to standard error and raises SystemExit with code 2. A test can pass an argument list directly and inspect that exception.",
       "code": [
-        "import argparse",
-        "parser = argparse.ArgumentParser(prog=\"printer\")",
-        "parser.add_argument(\"--two-sided\", action=\"store_true\")",
-        "print(parser.parse_args([]).two_sided)",
-        "print(parser.parse_args([\"--two-sided\"]).two_sided)"
-      ],
-      "takeaway": "These calls print False and True. Supplying the word False after the switch would add an extra argument."
-    },
-    {
-      "title": "A rejected command has two observable results",
-      "body": "A user enters a size that a label printer does not offer. argparse writes an explanation to the standard error stream and raises SystemExit. The exception carries the exit status.",
-      "code": [
-        "import argparse",
-        "parser = argparse.ArgumentParser(prog=\"label\")",
-        "parser.add_argument(\"--size\", choices=[\"mini\", \"wide\"])",
+        "# Use the resize parser from the previous examples.",
         "try:",
-        "    parser.parse_args([\"--size\", \"deep\"])",
+        "    parser.parse_args([\"team photo.png\", \"--width\", \"wide\"])",
         "except SystemExit as error:",
         "    print(error.code)"
       ],
-      "takeaway": "The exception carries 2. A test can inspect the exit status and the text on standard error separately."
+      "takeaway": "The print writes 2 to standard output. argparse writes its explanation about 'wide' to standard error."
     },
     {
-      "title": "What should a valid command return?",
-      "body": "An archive tool takes one path string, a positive volume count that defaults to 6, and an optional preview switch. A test passes these lists directly. No file access is necessary to interpret a path.",
-      "table": [
-        [
-          "Arguments supplied"
-        ],
-        [
-          "[\"unreleased draft.zip\"]"
-        ],
-        [
-          "[\"--preview\", \"unreleased draft.zip\", \"--volumes\", \"11\"]"
-        ],
-        [
-          "[\"unreleased draft.zip\", \"--volumes\", \"0\"]"
-        ],
-        [
-          "[\"--preview\"]"
-        ]
+      "title": "Practice with a new argument list",
+      "body": "Use the same parser. It requires an image path, accepts widths 160 and 320, defaults to 160 and accepts the flag --dry-run.",
+      "code": [
+        "words = [\"--dry-run\", \"draft image.png\", \"--width\", \"320\"]"
       ],
-      "takeaway": "Predict the attributes for each successful call. Which two calls should produce a usage error, and why?"
+      "takeaway": "What values and Python types should args.image, args.width and args.dry_run have after parsing these words?"
     }
   ]
 }

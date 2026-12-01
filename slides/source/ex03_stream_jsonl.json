@@ -1,145 +1,136 @@
 {
-  "title": "Reading a stream one batch at a time",
+  "title": "Generators and batches of JSON records",
   "slides": [
     {
-      "title": "When does this generator print?",
-      "body": "A function containing yield returns a generator. Each call to next asks it for one value. Predict the order of the three printed lines, including the print inside the function.",
+      "title": "A generator pauses at yield",
+      "body": "Calling a function that contains yield creates a generator. Its body starts when next() asks for a value. yield gives that value to the caller and pauses the function at that line.",
       "code": [
         "def readings():",
-        "    yield 17",
-        "    print(\"resume\")",
-        "    yield 29",
-        "samples = readings()",
-        "print(next(samples))",
-        "print(next(samples))"
+        "    yield 16",
+        "    yield 21",
+        "",
+        "values = readings()",
+        "print(next(values))",
+        "print(next(values))"
       ],
-      "takeaway": "Does assigning samples print anything? At which statement does the first call to next pause?"
+      "takeaway": "This prints 16, then 21. A third next() reaches the end and raises StopIteration. A return would end the generator."
     },
     {
-      "title": "Execution pauses at each yield",
-      "body": "Calling readings() creates the generator. The first next starts its body. Reaching yield hands a value to the caller and saves the position. The following next resumes just after that yield.",
-      "table": [
-        [
-          "Caller action",
-          "What happens inside",
-          "Printed so far"
-        ],
-        [
-          "Create samples",
-          "No body statements run",
-          "Nothing"
-        ],
-        [
-          "Print the first next(samples)",
-          "Start the body and yield 17",
-          "17"
-        ],
-        [
-          "Print the second next(samples)",
-          "Print resume, then yield 29",
-          "17, resume, 29"
-        ],
-        [
-          "Call next(samples) again",
-          "Reach the end of the function",
-          "No new output"
-        ]
-      ],
-      "takeaway": "That last call raises StopIteration. A for loop uses this signal to stop."
-    },
-    {
-      "title": "Which JSON values become dictionaries?",
-      "body": "JSON Lines stores one JSON value per line. This exercise accepts only objects, which the Python decoder represents as dictionaries. Inspect three valid JSON texts before considering a broken one.",
+      "title": "One JSON line can describe one Python dictionary",
+      "body": "JSON is a text format. json.loads reads a string and returns the Python value it describes. In this exercise, a valid record must decode to a dictionary.",
       "code": [
         "import json",
-        "for raw in ('{\"speed\": 48}', '[48]', 'null'):",
-        "    value = json.loads(raw)",
-        "    print(type(value).__name__)"
+        "record = json.loads('{\"reading\": 16}')",
+        "print(type(record).__name__, record[\"reading\"])",
+        "print(type(json.loads(\"[16]\")).__name__)"
       ],
-      "takeaway": "This prints dict, list and NoneType. Blank or malformed JSON raises JSONDecodeError, a subclass of ValueError."
+      "takeaway": "This prints dict 16, then list. [16] is valid JSON, but the exercise requires an object on each line."
     },
     {
-      "title": "How far may one request read?",
-      "body": "A meter supplies six readings, 41 through 46. A technician wants a group of four at a time. Trace how many readings the technician needs for each request.",
+      "title": "A generator can yield a batch as soon as it fills",
+      "body": "A batch is a group of records. Suppose the source produces readings 16, 21, 34 and 55, and the caller wants groups of three. Each request asks the generator for one group.",
       "table": [
         [
           "Request",
-          "Values handed over",
-          "What the source has consumed"
+          "Readings consumed during this request",
+          "Result"
         ],
         [
-          "Before any group",
+          "First",
+          "16, 21, 34",
+          "[16, 21, 34]"
+        ],
+        [
+          "Second",
+          "55, then end of input",
+          "[55]"
+        ],
+        [
+          "Third",
           "None",
-          "Nothing"
-        ],
-        [
-          "First group",
-          "41, 42, 43, 44",
-          "Four readings. 45 is still unread."
-        ],
-        [
-          "Second group",
-          "45, 46",
-          "Six readings, then the end of input."
-        ],
-        [
-          "Third request",
-          "No group",
-          "The input is exhausted."
+          "StopIteration"
         ]
       ],
-      "takeaway": "The first group is ready immediately after 44. Finding the partial group's end requires checking for another reading."
+      "takeaway": "After 34, yield hands the first group to the caller and pauses. Reading 55 can wait for the next request."
     },
     {
-      "title": "A yielded list is still the same object",
-      "body": "A device shares its current readings with a viewer. Predict what the viewer sees after the device clears its list. Then run the snippet.",
+      "title": "A returned list can still change",
+      "body": "Assigning a list to a second name gives both names access to the same list. Clearing it through one name also empties it for anyone who kept the other name.",
       "code": [
-        "device = [53, 57, 62]",
-        "viewer = device",
-        "device.clear()",
-        "print(viewer)"
+        "batch = [16, 21, 34]",
+        "received = batch",
+        "batch.clear()",
+        "print(received)"
       ],
-      "takeaway": "The viewer prints []. If a caller keeps an earlier batch, which later operations could accidentally change it?"
+      "takeaway": "This prints []. A caller who saves the first batch should still see its original records after requesting another batch."
     },
     {
-      "title": "Whose line number is this?",
-      "body": "A counter that spans the input gives each record a location. enumerate starts at the number you choose. Here a damaged temperature reading needs an error that identifies its row.",
-      "code": [
-        "for number, text in enumerate([\"16\", \"cold\", \"23\"], start=1):",
-        "    try:",
-        "        degrees = int(text)",
-        "    except ValueError as error:",
-        "        raise ValueError(f\"row {number}: {text!r}\") from error",
-        "    print(degrees)"
-      ],
-      "takeaway": "This prints 16, then raises ValueError with row 2 and 'cold'. A caller reading groups needs a location across the whole stream."
-    },
-    {
-      "title": "What happens on the next request?",
-      "body": "For each input, predict the result of each request to read_batches. Track how many lines the source has supplied when a list or an exception reaches the caller.",
+      "title": "Report errors using the input line number",
+      "body": "enumerate(lines, start=1) numbers each line from 1 as you read it. The count refers to the whole input, including lines from earlier batches. In this example, each line should contain a JSON object.",
       "table": [
         [
-          "Input",
-          "Requested size"
+          "Line",
+          "Raw text",
+          "Result"
         ],
         [
-          "No lines",
-          "3"
+          "1",
+          "{\"reading\": 16}",
+          "Dictionary"
         ],
         [
-          "Four valid objects",
+          "2",
+          "{\"reading\": 21}",
+          "Dictionary"
+        ],
+        [
+          "3",
+          "{\"reading\": 34}",
+          "Dictionary"
+        ],
+        [
+          "4",
+          "[55]",
+          "A list. Report an error on line 4."
+        ]
+      ],
+      "takeaway": "Blank text and broken JSON also fail. With groups of three, the caller receives the first batch before asking for line 4."
+    },
+    {
+      "title": "A parsing error can include the line number",
+      "body": "json.loads raises JSONDecodeError when the text is malformed. If you know the line number, you can include it in the error you send to the caller. Here the damaged record came from line 4.",
+      "code": [
+        "import json",
+        "line_number = 4",
+        "try:",
+        "    json.loads('{\"reading\": }')",
+        "except json.JSONDecodeError as error:",
+        "    raise ValueError(f\"line {line_number}: invalid JSON\") from error"
+      ],
+      "takeaway": "This raises ValueError with the message \"line 4: invalid JSON\". A valid JSON list would parse successfully and still need a separate type check."
+    },
+    {
+      "title": "The last batch",
+      "body": "Assume each number below comes from a valid JSON object. Trace requests until the source is exhausted. Record each batch as a list of numbers. A size of zero or less raises ValueError.",
+      "table": [
+        [
+          "Input readings",
+          "Batch size"
+        ],
+        [
+          "No readings",
           "4"
         ],
         [
-          "Six valid objects followed by a blank line",
-          "3"
+          "11, 19, 27, 38",
+          "4"
         ],
         [
-          "No lines",
-          "0"
+          "11, 19, 27, 38, 44",
+          "4"
         ]
       ],
-      "takeaway": "Which request first discovers bad input? When would an extra empty batch violate your predictions?"
+      "takeaway": "What sequence of batches should the caller receive for each input?"
     }
   ]
 }

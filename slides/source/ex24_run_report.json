@@ -1,142 +1,115 @@
 {
-  "title": "Comparing matched observations",
+  "title": "Comparing paired results",
   "slides": [
     {
-      "title": "Which routes got faster?",
-      "body": "A rider times five assigned routes in two trials. A dash means the rider submitted no time. Smaller times are faster. Predict how many routes you can compare and which got faster.",
+      "title": "Pair results by ID",
+      "body": "A pair contains two measurements of the same item. Two runs measured file sizes in bytes. Both runs were assigned files A, B, C and D. Each dictionary contains the measurements that arrived.",
+      "code": [
+        "first = {\"B\": 18, \"A\": 0}",
+        "second = {\"A\": 6, \"C\": 4}",
+        "print(first[\"A\"], second[\"A\"])"
+      ],
+      "takeaway": "This prints 0 6. File A gained six bytes. Pairing entries by position would incorrectly compare B's 18 with A's 6."
+    },
+    {
+      "title": "A measured zero counts as a result",
+      "body": "Look up each assigned ID in both dictionaries. Only A has two measurements. A zero-byte file still counts as measured. An absent entry means the size is unknown.",
       "table": [
         [
-          "Route",
-          "Morning minutes",
-          "Evening minutes"
+          "Assigned ID",
+          "First run",
+          "Second run",
+          "Can compare?"
         ],
         [
-          "Birch",
-          "12",
-          "16"
+          "A",
+          "0",
+          "6",
+          "Yes"
         ],
         [
-          "Cedar",
+          "B",
           "18",
-          "14"
+          "Missing",
+          "No"
         ],
         [
-          "Pine",
-          "9",
-          "-"
+          "C",
+          "Missing",
+          "4",
+          "No"
         ],
         [
-          "Maple",
-          "-",
-          "21"
-        ],
-        [
-          "Elm",
-          "-",
-          "-"
+          "D",
+          "Missing",
+          "Missing",
+          "No"
         ]
       ],
-      "takeaway": "What would change if you treated a missing time as zero minutes?"
+      "takeaway": "B, C and D cannot contribute a size change. D appears here because the assignment list includes it."
     },
     {
-      "title": "Pairing requires both observations",
-      "body": "Only Birch and Cedar have both times. Their mean is 15 minutes in each trial. Using every available time gives 13 in the morning and 17 in the evening. That calculation includes different routes in each mean.",
-      "table": [
-        [
-          "Route",
-          "Evening minus morning",
-          "Change"
-        ],
-        [
-          "Birch",
-          "16 minus 12 = 4",
-          "Slower"
-        ],
-        [
-          "Cedar",
-          "14 minus 18 = -4",
-          "Faster"
-        ]
-      ],
-      "takeaway": "One route improved, one declined. The assigned list still includes Elm even though neither trial measured it."
-    },
-    {
-      "title": "Zero and missing are different observations",
-      "body": "A rain gauge can measure zero or fail to send a reading. Using a default of zero for a missing gauge makes the two cases look identical. Membership tells you whether a measurement exists.",
+      "title": "One ID can appear once in each run",
+      "body": "Start with a list of unique assigned IDs. Each measurement needs an assigned file ID and a known run name. Together they form a key. Reusing the key replaces the old value.",
       "code": [
-        "rain = {\"quarry\": 0, \"summit\": 7}",
-        "for site in (\"quarry\", \"coast\"):",
-        "    print(site, rain.get(site, 0), site in rain)"
+        "measurements = {(\"A\", \"first\"): 0, (\"A\", \"second\"): 6}",
+        "measurements[(\"A\", \"second\")] = 11",
+        "print(len(measurements), measurements[(\"A\", \"second\")])"
       ],
-      "takeaway": "Both numeric results are zero. Only quarry appears in the dictionary. How would an observed False behave in a truth test?"
+      "takeaway": "This prints 2 11. Check for a duplicate while the earlier measurement is still there."
     },
     {
-      "title": "The same identity can appear twice",
-      "body": "A reading belongs to one station in one round. A dictionary keeps one value per key. A repeated key can overwrite evidence of a duplicate before you validate the input.",
-      "code": [
-        "samples = [((\"pier\", \"dawn\"), 13), ((\"pier\", \"dusk\"), 8),",
-        "           ((\"pier\", \"dawn\"), 17)]",
-        "print(len(samples), len(dict(samples)))",
-        "print(dict(samples)[(\"pier\", \"dawn\")])"
-      ],
-      "takeaway": "Dawn now reads 17. How would you detect an unassigned station, a repeated assignment or a misspelled round before recording a value?"
-    },
-    {
-      "title": "JSON distinguishes true from a number",
-      "body": "A lab accepts JSON Boolean values for a control switch. Python decodes true as True and the number 1 as an integer. These two values compare equal, so equality alone cannot validate the field.",
+      "title": "JSON distinguishes a Boolean from a number",
+      "body": "Suppose a result also records whether a read succeeded. JSON true becomes Python True, and JSON 1 becomes the integer 1. They compare equal even though only the first is a Boolean.",
       "code": [
         "import json",
-        "switches = json.loads(\"[true, 1, false, 0]\")",
-        "for value in switches:",
-        "    print(type(value).__name__, value)",
-        "print(switches[0] == switches[1])"
+        "flag, number = json.loads(\"[true, 1]\")",
+        "print(type(flag).__name__, type(number).__name__)",
+        "print(flag == number)"
       ],
-      "takeaway": "The types alternate between bool and int. The final comparison prints True. Which types should the lab accept?"
+      "takeaway": "The output is bool int, then True. To require a Boolean field, check its type."
     },
     {
-      "title": "Equal data can produce different text",
-      "body": "Two inventories contain identical key-value pairs in different orders. JSON preserves dictionary order by default. Try the calls below, then predict whether sorting object keys would also reorder a list inside an object.",
+      "title": "JSON objects and lists have separate ordering rules",
+      "body": "json.dumps converts Python data to JSON text. sort_keys=True sorts the names in an object. It keeps list elements in their original order. Sorting a list of missing IDs is a separate step.",
       "code": [
         "import json",
-        "east = {\"wire\": 7, \"bolt\": 4}",
-        "west = {\"bolt\": 4, \"wire\": 7}",
-        "print(east == west)",
-        "print(json.dumps(east) == json.dumps(west))",
-        "print(json.dumps(east, sort_keys=True))"
+        "report = {\"missing\": [\"D\", \"C\"], \"assigned\": 4}",
+        "print(json.dumps(report, sort_keys=True))"
       ],
-      "takeaway": "The comparisons print True then False. To test an exact text contract, inspect list order, spaces and the final newline separately."
+      "takeaway": "The output is {\"assigned\": 4, \"missing\": [\"D\", \"C\"]}. For exact text comparisons, separators and the final newline matter too."
     },
     {
-      "title": "What counts as a change?",
-      "body": "Four kiosks were due for two inspections. Each inspection marked the kiosk open or closed. A dash means no inspection. Predict both missing lists and count the changes in each direction.",
+      "title": "Practice with missing outcomes",
+      "body": "Each assigned file had two checks. True means the check passed, False means it ran and failed, and Missing means it produced no result.",
       "table": [
         [
-          "Kiosk",
-          "Visit 1",
-          "Visit 2"
+          "File",
+          "First check",
+          "Second check"
         ],
         [
-          "Quartz",
-          "Closed",
-          "Open"
+          "E",
+          "False",
+          "True"
         ],
         [
-          "Opal",
-          "Open",
-          "-"
+          "F",
+          "True",
+          "False"
         ],
         [
-          "Slate",
-          "-",
-          "Closed"
+          "G",
+          "Missing",
+          "True"
         ],
         [
-          "Jade",
-          "-",
-          "-"
+          "H",
+          "False",
+          "False"
         ]
       ],
-      "takeaway": "If Quartz receives a second Visit 2 entry that also says open, does agreement make the duplicate acceptable?"
+      "takeaway": "Which files have a measured change, and in which direction did each change?"
     }
   ]
 }

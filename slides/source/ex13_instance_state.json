@@ -1,112 +1,76 @@
 {
-  "title": "Who owns this value?",
+  "title": "Class attributes and instance attributes",
   "slides": [
     {
-      "title": "Two palettes, one change",
-      "body": "A class describes a type of object. Calling Palette() makes one instance of that class. Before running this example, predict the contents of the second palette.",
-      "takeaway": "Would making the second palette after the call to add() change your prediction?",
+      "title": "A class attribute can be shared by two instances",
+      "body": "A class defines a type. Calling Channel() creates one object of that type, called an instance. The assignment to settings runs once in the class body and creates one dictionary.",
       "code": [
-        "class Palette:",
-        "    colors = {\"ochre\"}",
-        "warm = Palette()",
-        "cool = Palette()",
-        "warm.colors.add(\"rose\")",
-        "print(sorted(cool.colors))"
-      ]
+        "class Channel:",
+        "    settings = {\"unit\": \"ms\"}",
+        "first = Channel()",
+        "second = Channel()",
+        "print(first.settings is second.settings)"
+      ],
+      "takeaway": "This prints True. Neither instance has its own settings attribute, so Python finds the dictionary on Channel for both lookups."
     },
     {
-      "title": "Both palettes find the same set",
-      "body": "Python runs the class body once. It attaches the set to Palette. Neither instance has its own colors attribute, so both lookups find that set. Adding an element changes the existing set.",
-      "takeaway": "A third Palette() also finds both colors.",
-      "table": [
-        [
-          "After the addition",
-          "Observed value"
-        ],
-        [
-          "sorted(warm.colors)",
-          "['ochre', 'rose']"
-        ],
-        [
-          "sorted(cool.colors)",
-          "['ochre', 'rose']"
-        ],
-        [
-          "warm.colors is cool.colors",
-          "True"
-        ],
-        [
-          "vars(cool)",
-          "{}"
-        ]
-      ]
-    },
-    {
-      "title": "Assignment creates an instance attribute",
-      "body": "Continuing with the same palettes, assign a new set to cool.colors. Python now finds that attribute directly on cool. The original set still belongs to the class.",
-      "takeaway": "This prints ['ochre', 'rose'], ['teal'], then True. Assigning cool.colors leaves the class set available to warm.",
+      "title": "Changing the shared dictionary affects both objects",
+      "body": "Continue with the two channels. Writing a dictionary entry changes the existing dictionary. Both channels still use that same dictionary.",
       "code": [
-        "cool.colors = {\"teal\"}",
-        "print(sorted(warm.colors))",
-        "print(sorted(cool.colors))",
-        "print(\"colors\" in vars(cool))"
-      ]
+        "first.settings[\"unit\"] = \"s\"",
+        "print(second.settings[\"unit\"])",
+        "print(Channel.settings[\"unit\"])"
+      ],
+      "takeaway": "Both lines print s. A third Channel() would also read s from the class dictionary."
     },
     {
-      "title": "What happens when an instance is created?",
-      "body": "Python calls __init__ on each new mailbox. The name self refers to that specific instance. Each call below assigns a label to the mailbox being created.",
-      "takeaway": "This prints 408 and 512. If a third mailbox gets label 604, which other labels change?",
+      "title": "Assigning an attribute can give one instance its own value",
+      "body": "Continue with the same objects. This time the assignment puts a new dictionary directly on first. The class dictionary still contains the value from the previous slide.",
       "code": [
-        "class Mailbox:",
-        "    def __init__(self, number):",
-        "        self.label = number",
-        "north = Mailbox(408)",
-        "south = Mailbox(512)",
-        "print(north.label, south.label)"
-      ]
+        "first.settings = {\"unit\": \"us\"}",
+        "print(first.settings[\"unit\"])",
+        "print(second.settings[\"unit\"])",
+        "print(first.settings is second.settings)"
+      ],
+      "takeaway": "The lines print us, s, and False. A later lookup on first finds its own dictionary before checking Channel."
     },
     {
-      "title": "An earlier view can change",
-      "body": "A second name for a list refers to the same list. A tuple built from the list captures its current elements in order. Here the elements are integers, so they cannot change in place.",
-      "takeaway": "This prints [38, 38, 46] and (38, 38). Both repetitions survive.",
+      "title": "__init__ runs for each new instance",
+      "body": "Here is a second version of Channel. Inside __init__, self refers to the particular object being initialized. Each assignment below sets a unit on that object.",
       "code": [
-        "temperatures = [38, 38]",
-        "live = temperatures",
-        "saved = tuple(temperatures)",
-        "temperatures.append(46)",
-        "print(live, saved)"
-      ]
+        "class Channel:",
+        "    def __init__(self, unit):",
+        "        self.unit = unit",
+        "first = Channel(\"ms\")",
+        "second = Channel(\"s\")",
+        "print(first.unit, second.unit)"
+      ],
+      "takeaway": "This prints ms s. Constructing second ran __init__ a second time with a different self."
     },
     {
-      "title": "A test that distinguishes two mistakes",
-      "body": "Two kiosks record tickets independently. A receipt records what one kiosk had seen at that moment. Predict the three values after the last row.",
-      "takeaway": "Which observation would expose shared state? Which would expose a receipt that changes later?",
-      "table": [
-        [
-          "Step",
-          "Action"
-        ],
-        [
-          "1",
-          "North records ticket 61 twice."
-        ],
-        [
-          "2",
-          "Save North's receipt."
-        ],
-        [
-          "3",
-          "South records ticket 74."
-        ],
-        [
-          "4",
-          "North records ticket 86."
-        ],
-        [
-          "Inspect",
-          "North now, South now, North's earlier receipt."
-        ]
-      ]
+      "title": "A tuple preserves the list elements present at creation",
+      "body": "A channel produces these integer samples. The tuple records their current order, including duplicates. Appending another integer changes the list afterward.",
+      "code": [
+        "samples = [12, 12]",
+        "earlier = tuple(samples)",
+        "samples.append(18)",
+        "print(earlier)",
+        "print(samples)"
+      ],
+      "takeaway": "The lines print (12, 12) and [12, 12, 18]. The earlier tuple still contains two elements."
+    },
+    {
+      "title": "Two independent histories",
+      "body": "Use the behavior required by exercise 13. Each history starts empty, and snapshot() returns the events recorded on that history up to that call.",
+      "code": [
+        "left, right = RunHistory(), RunHistory()",
+        "left.record(\"open\")",
+        "saved = left.snapshot()",
+        "right.record(\"retry\")",
+        "left.record(\"open\")",
+        "print(saved, left.snapshot(), right.snapshot())"
+      ],
+      "takeaway": "What three tuples should the final print display?"
     }
   ]
 }

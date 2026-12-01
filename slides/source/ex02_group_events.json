@@ -1,132 +1,81 @@
 {
-  "title": "Grouping records in arrival order",
+  "title": "Grouping values in input order",
   "slides": [
     {
-      "title": "Who checked in first?",
-      "body": "At a workshop, this sequence records the room entered by each arriving guest. A host wants one tally for each room, displayed in the order the rooms first received a guest.",
+      "title": "A dictionary maps a key to a value",
+      "body": "A sensor name can be a key and its latest reading can be the value. Assigning to a key that already exists replaces its value. The key keeps its original position.",
       "code": [
-        "visits = [\"loft\", \"den\", \"loft\", \"lab\", \"den\"]"
+        "latest = {}",
+        "latest[\"B\"] = 42",
+        "latest[\"A\"] = 17",
+        "latest[\"B\"] = 53",
+        "print(list(latest))",
+        "print(latest[\"B\"])"
       ],
-      "takeaway": "Predict the room order and the final count for each. What changes if the last guest visits the loft?"
+      "takeaway": "The output is ['B', 'A'], then 53. B still comes first because it was the first key added."
     },
     {
-      "title": "Updating a count keeps its place",
-      "body": "A dictionary remembers when each key first appeared. Assigning another value to an existing key leaves that key in its original position.",
+      "title": "A list can hold several readings for one key",
+      "body": "To retain multiple readings, store a list as the value for each sensor. Looking up a sensor gives you its list. Appending to that list preserves the earlier readings.",
+      "code": [
+        "readings = {\"B\": [42], \"A\": [17]}",
+        "readings[\"B\"].append(53)",
+        "print(readings[\"B\"])",
+        "print(readings[\"A\"])"
+      ],
+      "takeaway": "The output is [42, 53], then [17]. The append changed only the list under B."
+    },
+    {
+      "title": "A repeated value depends on the group",
+      "body": "Suppose each sensor should list a reading only the first time it occurs. A reading can be new for A even if B already has it. The in operator checks membership in the collection you give it.",
+      "code": [
+        "readings = {\"B\": [42, 53], \"A\": [17]}",
+        "print(42 in readings[\"B\"])",
+        "print(42 in readings[\"A\"])"
+      ],
+      "takeaway": "This prints True, then False. One set containing all three numbers would lose the information about which sensor supplied 42."
+    },
+    {
+      "title": "An iterator supplies each input pair once",
+      "body": "An iterator has a current position. next() consumes one item. list() consumes everything that remains. A second pass over the same iterator therefore has no records to group.",
+      "code": [
+        "pairs = iter([(\"B\", 42), (\"A\", 17), (\"B\", 53)])",
+        "print(next(pairs))",
+        "print(list(pairs))",
+        "print(list(pairs))"
+      ],
+      "takeaway": "The first call prints ('B', 42). The two lists are [('A', 17), ('B', 53)] and []."
+    },
+    {
+      "title": "First appearances within each group",
+      "body": "Read the pairs from top to bottom. Keep a value the first time it appears in each group. Keep each group in the position where you first saw it.",
       "table": [
         [
-          "Arrival",
-          "Room order so far",
-          "Counts in that order"
+          "Group",
+          "Value"
         ],
         [
-          "loft",
-          "loft",
-          "1"
+          "Y",
+          "68"
         ],
         [
-          "den",
-          "loft, den",
-          "1, 1"
+          "X",
+          "68"
         ],
         [
-          "loft",
-          "loft, den",
-          "2, 1"
+          "Y",
+          "24"
         ],
         [
-          "lab",
-          "loft, den, lab",
-          "2, 1, 1"
+          "X",
+          "73"
         ],
         [
-          "den",
-          "loft, den, lab",
-          "2, 2, 1"
+          "Y",
+          "68"
         ]
       ],
-      "takeaway": "If the last guest visits the loft instead, the order stays the same and the counts become 3, 1, 1."
-    },
-    {
-      "title": "Membership depends on the group",
-      "body": "Two rooms issue numbered badges independently. Badge 46 can belong to both rooms. Compare the same lookup in two different sets. A set records which values belong to it.",
-      "code": [
-        "loft_badges = {46, 81}",
-        "den_badges = {59}",
-        "print(46 in loft_badges, 46 in den_badges)",
-        "den_badges.add(46)",
-        "den_badges.add(46)",
-        "print(len(den_badges))"
-      ],
-      "takeaway": "The lookup prints True False. Adding 46 twice leaves the den with two distinct badges."
-    },
-    {
-      "title": "Membership and arrival order answer different questions",
-      "body": "Someone scanned three badges at one desk. A supervisor needs both the first arrival and a check for a repeated badge. Choose the evidence each question requires.",
-      "table": [
-        [
-          "Scan history",
-          "A membership question",
-          "An order question"
-        ],
-        [
-          "81, 46, 81",
-          "Did 46 appear? Yes.",
-          "Which badge appeared first? 81."
-        ],
-        [
-          "46, 81, 81",
-          "Did 46 appear? Yes.",
-          "Which badge appeared first? 46."
-        ]
-      ],
-      "takeaway": "Both histories have the same set of badges. A list can preserve the first appearance of each."
-    },
-    {
-      "title": "An iterator remembers its position",
-      "body": "Passing over a stream to discover the rooms consumes its records. Here, both list calls receive the very same iterator.",
-      "code": [
-        "doors = iter([\"annex\", \"studio\", \"annex\"])",
-        "print(list(doors))",
-        "print(list(doors))"
-      ],
-      "takeaway": "The second print gives []. Decide what you must record while you can still read each item."
-    },
-    {
-      "title": "A badge that returns later",
-      "body": "Use the five arrivals below to design an example for group_events. Sketch the dictionary you expect before choosing how to build it.",
-      "table": [
-        [
-          "Arrival",
-          "Workspace",
-          "Event ID"
-        ],
-        [
-          "1",
-          "vault",
-          "K"
-        ],
-        [
-          "2",
-          "porch",
-          "K"
-        ],
-        [
-          "3",
-          "vault",
-          "F"
-        ],
-        [
-          "4",
-          "porch",
-          "N"
-        ],
-        [
-          "5",
-          "vault",
-          "K"
-        ]
-      ],
-      "takeaway": "Which workspace appears first? Which occurrence of K changes nothing? Could a single set of event IDs explain both?"
+      "takeaway": "What dictionary should you have after the fifth pair?"
     }
   ]
 }

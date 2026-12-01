@@ -1,94 +1,107 @@
 {
-  "title": "Importing and running modules",
+  "title": "Importing and running a Python module",
   "slides": [
     {
-      "title": "What runs during an import?",
-      "body": "Save this as clockwork.py. From the same directory, predict the output of python -m clockwork and of python -c \"import clockwork\". Each command starts a fresh Python process.",
+      "title": "Import executes the statements in a file",
+      "body": "A module is a file containing Python code. On its first import in a process, Python runs its top-level statements in order. Here def creates a function. The following print calls it immediately.",
       "code": [
-        "def minutes(hours):",
-        "    return hours * 60",
+        "# labels.py",
+        "def clean_label(text):",
+        "    return text.strip().upper()",
         "",
-        "print(minutes(3))"
+        "print(clean_label(\" ready \"))"
       ],
-      "takeaway": "Which line produces output? When does Python reach it?"
+      "takeaway": "Importing labels prints READY because print is outside the function. Running python -m labels also prints READY."
     },
     {
-      "title": "One file, two module names",
-      "body": "Python runs the top-level statements in both cases. The def statement creates a function. The unindented print then calls it. Python assigns a different value to __name__ depending on how you start the module.",
+      "title": "Python sets __name__ according to how a file runs",
+      "body": "Python gives each module a name. When another file imports labels, that name is 'labels'. When python -m starts labels as the program, its name is '__main__'.",
       "table": [
         [
-          "Command",
-          "Value of __name__",
-          "Output"
+          "Command in a fresh process",
+          "__name__ inside labels.py"
         ],
         [
-          "python -m clockwork",
-          "'__main__'",
-          "180"
+          "python -c \"import labels\"",
+          "'labels'"
         ],
         [
-          "python -c \"import clockwork\"",
-          "'clockwork'",
-          "180"
+          "python -m labels",
+          "'__main__'"
         ]
       ],
-      "takeaway": "Defining minutes does no arithmetic. Calling minutes(3) computes 180."
+      "takeaway": "The value of __name__ lets the same file decide whether to run its command."
     },
     {
-      "title": "A module can offer two entry points",
-      "body": "Replace the final print in clockwork.py with these two lines. Running the module now prints 180. Importing it gives another program access to minutes without producing output.",
+      "title": "The __main__ check limits when the command runs",
+      "body": "Replace labels.py with this version. Python creates clean_label in both cases. It reaches the indented print only when the comparison is true.",
       "code": [
+        "# labels.py",
+        "def clean_label(text):",
+        "    return text.strip().upper()",
+        "",
         "if __name__ == \"__main__\":",
-        "    print(minutes(3))"
+        "    print(clean_label(\" ready \"))"
       ],
-      "takeaway": "After import clockwork, a caller can still ask for clockwork.minutes(7)."
+      "takeaway": "python -m labels prints READY. Importing labels produces no output, and the importing code can still call labels.clean_label('ready')."
     },
     {
-      "title": "Reading input changes what remains",
-      "body": "sys.stdin is Python's text stream for standard input. Each read advances its position. StringIO lets you try the same read operations on a string without waiting for keyboard input.",
+      "title": "Each read advances the input stream",
+      "body": "sys.stdin supplies text sent to a program. StringIO gives you a stream with known text. readline() takes one line, read() takes the rest, and repr() makes spaces and line endings visible.",
       "code": [
         "from io import StringIO",
-        "",
-        "source = StringIO(\"17\\n42\\n\")",
-        "print(repr(source.readline()))",
-        "print(repr(source.read()))"
+        "source = StringIO(\" ready \\n\\t\\n0\")",
+        "print(repr(source.readline()))  # ' ready \\n'",
+        "print(repr(source.read()))      # '\\t\\n0'",
+        "print(repr(source.read()))      # ''"
       ],
-      "takeaway": "The first read returns '17\\n'. The second returns only '42\\n'. An import can consume input even if it prints nothing."
+      "takeaway": "If an import reads the first line, that line is already gone when the importing program reads again."
     },
     {
-      "title": "A blank line can contain characters",
-      "body": "A line from a text stream can include a newline or spaces. Compare these expressions in Python. strip() removes surrounding whitespace and returns a string.",
+      "title": "A whitespace-only line becomes empty after strip()",
+      "body": "Text read from a stream can include spaces, tabs and a newline. strip() returns a string with whitespace removed from both ends. An interior character remains, including the digit 0.",
       "table": [
         [
-          "line",
-          "len(line)",
-          "repr(line.strip())"
+          "Original text (repr)",
+          "Length",
+          "After strip() (repr)"
         ],
         [
-          "'\\t \\n'",
-          "3",
+          "' ready \\n'",
+          "8",
+          "'ready'"
+        ],
+        [
+          "'\\t\\n'",
+          "2",
           "''"
         ],
         [
-            "'\\t0\\n'",
-            "3",
+          "'0'",
+          "1",
           "'0'"
-        ],
-        [
-          "' stop '",
-          "6",
-          "'stop'"
         ]
       ],
-      "takeaway": "The string '0' has one character. A line containing it carries data."
+      "takeaway": "A line containing only a tab and a newline still has two characters before stripping."
     },
     {
-      "title": "Two ways to check your module",
-      "body": "Suppose a stream contains the four lines below. For exercise 09, plan one check that imports the module and a separate check that runs it as a command.",
-      "code": [
-        "lines = [\" 12\\n\", \"\\t\\n\", \"0\\n\", \"final\"]"
+      "title": "Practice checking a command and its import",
+      "body": "Your new module will count nonblank lines. Two fresh processes receive identical input. One imports the module and then reads the remaining input. The other runs the module as its command.",
+      "table": [
+        [
+          "Input supplied to each",
+          "Action after startup"
+        ],
+        [
+          "'alpha\\n \\n0\\n'",
+          "Import the module, then print(sys.stdin.read(), end='')."
+        ],
+        [
+          "'alpha\\n \\n0\\n'",
+          "Run the module as its command."
+        ]
       ],
-      "takeaway": "What exact output should the command print? How could a caller prove that importing left all four lines unread?"
+      "takeaway": "What exact text should each process print, including any final newline?"
     }
   ]
 }

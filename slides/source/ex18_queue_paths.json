@@ -1,174 +1,122 @@
 {
-  "title": "Shortest routes by number of edges",
+  "title": "Shortest paths in a directed graph",
   "slides": [
     {
-      "title": "Two routes across a workshop",
-      "body": "Each door allows travel in one direction. Each crossing costs one step. Read the destinations in their listed order when two routes have the same length.",
-      "table": [
-        [
-          "Room",
-          "Doors lead to"
-        ],
-        [
-          "Hall",
-          "Ink, Clay"
-        ],
-        [
-          "Ink",
-          "Hall, Press"
-        ],
-        [
-          "Clay",
-          "Oven"
-        ],
-        [
-          "Press",
-          "Loft"
-        ],
-        [
-          "Oven",
-          "Loft"
-        ]
+      "title": "Path length counts edges",
+      "body": "A directed edge is one step from a node to one of its listed neighbors. A path is a sequence of these steps. The entry for S says that S can reach V or U in one step.",
+      "code": [
+        "neighbors = {\"S\": [\"V\", \"U\"], \"V\": [\"S\", \"T\", \"T\"], \"U\": [\"T\"]}",
+        "print(neighbors[\"S\"])",
+        "print(neighbors.get(\"T\", []))"
       ],
-      "takeaway": "From Hall, which rooms take two crossings? Which of them reaches Loft first if you respect door order?"
+      "takeaway": "The prints give ['V', 'U'] and []. T has no outgoing edges. The path S, V, T has two edges."
     },
     {
-      "title": "Breadth-first search visits by distance",
-      "body": "Breadth-first search examines rooms one distance at a time. It visits all rooms one crossing away before it examines any room two crossings away.",
+      "title": "Breadth-first search examines nodes by distance",
+      "body": "Start at S. First find every node one edge from S. Examine those nodes in their listed order to find nodes two edges away. Each edge costs one step, so the first discovery of a node gives its shortest distance.",
       "table": [
         [
-          "Crossings from Hall",
-          "New rooms in discovery order",
-          "How they were reached"
+          "Edges from S",
+          "New nodes",
+          "Reason"
         ],
         [
           "0",
-          "Hall",
-          "Starting room"
+          "S",
+          "The search starts here."
         ],
         [
           "1",
-          "Ink, Clay",
-          "Doors from Hall"
+          "V, U",
+          "Both are neighbors of S."
         ],
         [
           "2",
-          "Press, Oven",
-          "Ink finds Press. Clay finds Oven."
-        ],
-        [
-          "3",
-          "Loft",
-          "Press finds Loft before Oven does."
+          "T",
+          "V lists T. U also lists T."
         ]
       ],
-      "takeaway": "The first discovery of Loft uses three doors. A shorter route would have appeared in an earlier row."
+      "takeaway": "V reaches T before U does because S lists V first. Both routes have length two."
     },
     {
-      "title": "A queue holds the waiting rooms",
-      "body": "A queue removes entries in arrival order. Python's deque supports adding on the right and removing from the left. This snapshot starts just after Hall's doors have been examined.",
+      "title": "A queue preserves discovery order",
+      "body": "A queue removes the item that entered first. With a Python deque, append adds an item on the right and popleft removes one on the left. Start just after the search has discovered V and U.",
       "code": [
         "from collections import deque",
-        "waiting = deque([\"Ink\", \"Clay\"])",
-        "room = waiting.popleft()",
-        "waiting.append(\"Press\")",
-        "print(room, list(waiting))"
+        "waiting = deque([\"V\", \"U\"])",
+        "current = waiting.popleft()",
+        "waiting.append(\"T\")",
+        "print(current, list(waiting))"
       ],
-      "takeaway": "The output is Ink and ['Clay', 'Press']. Clay was already waiting when Press arrived."
+      "takeaway": "The output is V ['U', 'T']. U was waiting when V discovered T, so U will be examined first."
     },
     {
-      "title": "When two rooms lead to the same place",
-      "body": "Mark a room when it first joins the queue. The returning door to Hall and the second route to Loft then leave the queue unchanged.",
+      "title": "A node enters the queue once",
+      "body": "Record a node as soon as it enters the queue. When examining V, the edge back to S reaches a known node. The first occurrence of T adds it to the queue. The second occurrence leaves the queue alone.",
       "table": [
         [
-          "Room examined",
-          "New arrival",
-          "Queue afterward, next first"
+          "Node examined",
+          "Neighbors in order",
+          "Queue after examining all neighbors"
         ],
         [
-          "Ink",
-          "Press",
-          "Clay, Press"
+          "S",
+          "V, U",
+          "V, U"
         ],
         [
-          "Clay",
-          "Oven",
-          "Press, Oven"
+          "V",
+          "S, T, T",
+          "U, T"
         ],
         [
-          "Press",
-          "Loft",
-          "Oven, Loft"
+          "U",
+          "T",
+          "T"
         ],
         [
-          "Oven",
+          "T",
           "None",
-          "Loft"
+          "Empty"
         ]
       ],
-      "takeaway": "Recording first arrivals prevents repeated work on cycles and preserves the earlier choice when routes tie."
+      "takeaway": "The full search examines four nodes and six neighbor entries. Work grows with the number of reachable nodes plus their outgoing entries."
     },
     {
-      "title": "A route from first arrivals",
-      "body": "For each new room, record the room that first led there. This table stores one connection per room even when several rooms share part of a route.",
+      "title": "Recording the previous node recovers the path",
+      "body": "When a node first enters the queue, record which node led to it. Follow those records backward from T. Reversing that sequence gives the path in travel order.",
       "table": [
         [
-          "New room",
+          "Node",
           "First reached from"
         ],
         [
-          "Ink",
-          "Hall"
+          "S",
+          "Start"
         ],
         [
-          "Clay",
-          "Hall"
+          "V",
+          "S"
         ],
         [
-          "Press",
-          "Ink"
+          "U",
+          "S"
         ],
         [
-          "Oven",
-          "Clay"
-        ],
-        [
-          "Loft",
-          "Press"
+          "T",
+          "V"
         ]
       ],
-      "takeaway": "Reading back from Loft gives Loft, Press, Ink, Hall. Reverse that order to obtain the route from Hall."
+      "takeaway": "Reading backward gives T, V, S. The path from S is ['S', 'V', 'T']. One previous-node record per node suffices."
     },
     {
-      "title": "How many doors get examined?",
-      "body": "A cycle can lead back to a room you have already examined. If each discovered room joins the queue once, each room's outgoing list is scanned at most once, even if that list contains the same destination twice.",
-      "table": [
-        [
-          "Room",
-          "Outgoing entries",
-          "Times examined in a full search"
-        ],
-        [
-          "Studio",
-          "Booth, Booth",
-          "Two entries in one scan"
-        ],
-        [
-          "Booth",
-          "Studio",
-          "One entry in one scan"
-        ]
-      ],
-      "takeaway": "Time grows with reachable rooms plus outgoing entries. One predecessor per room keeps extra storage proportional to room count."
-    },
-    {
-      "title": "A door can lead to an unlisted room",
-      "body": "This smaller map lists no exits for Roof. The destination can still be reached through a listed door. Use the map to distinguish missing exits from a missing route.",
+      "title": "Practice with paths of different lengths",
+      "body": "For this graph, search from X and use each neighbor list in the order shown. When the start equals the goal, the path contains just that node. If the queue empties before discovery, the exercise returns None.",
       "code": [
-        "doors = {\"Lab\": [\"Yard\"], \"Yard\": [\"Roof\", \"Lab\"]}",
-        "print(doors.get(\"Roof\", []))"
+        "neighbors = {\"X\": [\"Z\", \"Y\"], \"Z\": [\"W\"],",
+        "             \"W\": [\"Q\"], \"Y\": [\"Q\"]}"
       ],
-      "takeaway": "Predict the routes from Lab to Roof, Roof to Lab, and Roof to itself. How many edges does each successful route use?"
+      "takeaway": "Which path does breadth-first search find from X to Q?"
     }
   ]
 }

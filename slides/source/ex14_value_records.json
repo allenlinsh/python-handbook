@@ -1,110 +1,86 @@
 {
-  "title": "Equality and dictionary keys",
+  "title": "Value equality and dictionary keys",
   "slides": [
     {
-      "title": "Will a rebuilt key find the parcel?",
-      "body": "A depot labels a shelf with a floor and a bay number. Predict the two booleans and the result of the dictionary lookup. Both constructions run before the lookup.",
-      "takeaway": "Does a dictionary require the caller to keep the original object?",
-      "code": [
-        "shelf = (6, 28)",
-        "rebuilt = tuple([6, 28])",
-        "stock = {shelf: \"lamp\"}",
-        "print(rebuilt is shelf)",
-        "print(rebuilt == shelf)",
-        "print(stock[rebuilt])"
-      ]
-    },
-    {
-      "title": "A dictionary can find an equal key",
-      "body": "With CPython the prints are False, True, then lamp. The tuples compare equal because their elements match. A dictionary uses a hash, an integer that narrows the search, and checks candidates for a match.",
-      "takeaway": "Equal keys must have equal hashes. Unequal keys can share a hash.",
-      "table": [
-        [
-          "Lookup",
-          "Equal to (6, 28)?",
-          "stock.get(key)"
-        ],
-        [
-          "(6, 28)",
-          "Yes",
-          "'lamp'"
-        ],
-        [
-          "(28, 6)",
-          "No",
-          "None"
-        ],
-        [
-          "(6, 29)",
-          "No",
-          "None"
-        ]
-      ]
-    },
-    {
-      "title": "A dataclass names its fields",
-      "body": "A dataclass uses annotated fields to generate methods, including construction and equality. Positional arguments follow declaration order. Keyword arguments can name the fields in either order.",
-      "takeaway": "The output is True. A parcel with the same port and a different mass compares unequal.",
+      "title": "Equal records can be separate objects",
+      "body": "A dataclass declares named fields. By default, two instances of the same dataclass compare equal when their fields compare equal. Here each Sample has one field named values.",
       "code": [
         "from dataclasses import dataclass",
         "@dataclass",
-        "class Parcel:",
-        "    mass: int",
-        "    port: str",
-        "a = Parcel(46, \"Ushuaia\")",
-        "print(a == Parcel(port=\"Ushuaia\", mass=46))"
-      ]
+        "class Sample:",
+        "    values: list[int]",
+        "first = Sample([12, 18])",
+        "second = Sample(values=[12, 18])",
+        "print(first is second, first == second)"
+      ],
+      "takeaway": "This prints False True. The two calls create separate instances, each containing an equal list."
     },
     {
-      "title": "Why a mutable parcel cannot be a key",
-      "body": "Continue with Parcel and a from the previous page. Its generated equality depends on fields that you can reassign. The default dataclass therefore disables hashing. Look up the frozen option in the dataclass documentation.",
-      "takeaway": "The assignment succeeds, the comparison prints False, and the last line prints True.",
+      "title": "Changing a field can change equality",
+      "body": "Continue with the two samples. Changing a number in the first list changes what Python compares. The second sample keeps its own list.",
       "code": [
-        "twin = Parcel(46, \"Ushuaia\")",
-        "a.mass = 48",
-        "print(a == twin)",
-        "print(Parcel.__hash__ is None)"
-      ]
+        "first.values[0] = 13",
+        "print(first.values)      # [13, 18]",
+        "print(second.values)     # [12, 18]",
+        "print(first == second)   # False"
+      ],
+      "takeaway": "The comparison uses the current field values each time. Changing the first sample leaves the second at [12, 18]."
     },
     {
-      "title": "What else must a key guarantee?",
-      "body": "Freezing a dataclass blocks ordinary field reassignment. Hashing also depends on the field values. Consider two tuples that contain the same coordinates represented in different ways.",
-      "takeaway": "A frozen record whose equality uses a list field can still fail when you use it as a key.",
+      "title": "A dictionary looks up a key by hash and equality",
+      "body": "A hash is an integer Python uses to narrow its search for a key. A key needs a stable hash. Equal keys must have equal hashes. Tuples of integers meet both requirements.",
       "code": [
-        "grid = {(12, (31, 47)): \"surveyed\"}",
-        "print(grid[(12, (31, 47))])",
-        "try:",
-        "    hash((12, [31, 47]))",
-        "except TypeError as error:",
-        "    print(type(error).__name__)"
-      ]
+        "totals = {(12, 18): 5}",
+        "same_values = tuple([12, 18])",
+        "print(totals[same_values])",
+        "print(totals.get((18, 12)))"
+      ],
+      "takeaway": "This prints 5 and then None. Rebuilding the key from equal values finds the saved entry. Reversing the values changes the key."
     },
     {
-      "title": "Which observation tests each requirement?",
-      "body": "A weather station stores one count per antenna and channel. Design a small test for each row. Decide which outcomes involve equality, dictionary behavior and protection against reassignment.",
-      "takeaway": "Which single-field changes would expose a key that compares only one field?",
+      "title": "Freezing fields prevents reassignment",
+      "body": "A default dataclass with value equality is unhashable because its fields can change. Freezing it prevents ordinary field reassignment and generates a hash based on its fields.",
       "table": [
         [
-          "Operation",
-          "Question"
+          "Field type in a frozen record",
+          "What a dictionary can do with the generated hash"
         ],
         [
-          "Construct ('west', 63) twice",
-          "Can a count written with one key be read with the other?"
+          "int or str",
+          "Hash the field value."
         ],
         [
-          "Change only the channel",
-          "How many entries should a new write leave?"
+          "tuple containing only integers",
+          "Hash each integer in order."
         ],
         [
-          "Change only the antenna",
-          "Would the old count still be reachable?"
-        ],
-        [
-          "Assign to an existing key's field",
-          "Which exception would establish that the write was rejected?"
+          "list containing integers",
+          "Hashing raises TypeError."
         ]
-      ]
+      ],
+      "takeaway": "Assigning to a frozen field raises FrozenInstanceError. Using the record as a key works when Python can hash each field used in its hash."
+    },
+    {
+      "title": "Check which fields identify a record",
+      "body": "Write the two counts below to an empty dictionary in the order shown, using a fresh run key for each write. Construct a third key for the lookup.",
+      "table": [
+        [
+          "Scenario",
+          "Seed",
+          "Stored count"
+        ],
+        [
+          "delta",
+          "23",
+          "6"
+        ],
+        [
+          "delta",
+          "42",
+          "11"
+        ]
+      ],
+      "takeaway": "Which lookup and expected count would catch a key that treats both seeds as equal?"
     }
   ]
 }
