@@ -1,0 +1,25 @@
+slides/source/ex09_importable_cli.json
+  s_74d962e425db5e::t_a38bc7fcee18d8 1-94
+slides/source/ex17_bracket_stack.json
+  s_74d962e425db5e::t_a794386c3d1fd1 1-134
+slides/source/ex19_lower_bound.json
+  s_74d962e425db5e::t_f4d7dbe819046c 1-149
+slides/source/ex20_stable_priority_queue.json
+  s_74d962e425db5e::t_16f9190306af85 1-166
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "106cf7d9d730d530711acfe95a21634b46b9557d",
+  "prompts": {},
+  "sessions": {
+    "s_74d962e425db5e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22f0d-d158-73a1-a905-77a5c948cd0b",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
