@@ -10,7 +10,7 @@ From the root of your existing handbook on macOS or Linux, clone it into a new t
 lab_dir=$(mktemp -d)
 git clone --quiet . "$lab_dir/handbook"
 cd "$lab_dir/handbook"
-python3 -m venv .venv
+uv sync --locked
 source .venv/bin/activate
 ```
 
@@ -20,9 +20,9 @@ Predict what directory the first command will print. Then install the version in
 
 ```sh
 python -c 'import sys; print(sys.executable)'
-python -m pip install -r extras/requirements.txt
+uv pip install -r extras/requirements.txt
 python -m wheel version
-python -m unittest -v extras.check_environment
+python -m pytest -v extras/check_environment.py
 ```
 
 You should see the interpreter inside `.venv/bin`, wheel version 0.45.1 and two passing tests. The tests check both the installed version and its location. To compare with your regular shell:
@@ -32,6 +32,6 @@ deactivate
 python3 -c 'import sys; print(sys.executable)'
 ```
 
-If a script reports a missing dependency, compare its interpreter path with the path printed by `python -m pip --version`. Both should refer to the environment you intended to use.
+If a script reports a missing dependency, run `uv pip show wheel` in the active environment. Compare its `Location` with the interpreter path. Both should be inside the lab's `.venv`.
 
 [Python tutorial, chapter 12](https://docs.python.org/3/tutorial/venv.html)
