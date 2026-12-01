@@ -1,0 +1,62 @@
+extras/check_environment.py
+  h_606d960bac5d85 8-9,11-18
+tests/test_ex01_function_defaults.py
+  h_606d960bac5d85 4-9,11-16,19-23,26-30
+tests/test_ex02_group_events.py
+  h_606d960bac5d85 4-6,8-15,18-21,24-27
+tests/test_ex03_stream_jsonl.py
+  h_606d960bac5d85 1,6-43
+tests/test_ex04_cache_trace.py
+  h_606d960bac5d85 1,6-39
+tests/test_ex05_slice_windows.py
+  h_606d960bac5d85 1,6-33
+tests/test_ex06_unpack_records.py
+  h_606d960bac5d85 1,6-7,10-13,15-23
+tests/test_ex07_keyword_options.py
+  h_606d960bac5d85 1,6-28
+tests/test_ex08_rank_results.py
+  h_606d960bac5d85 4-29
+tests/test_ex09_importable_cli.py
+  h_606d960bac5d85 12-35
+tests/test_ex10_text_files.py
+  h_606d960bac5d85 1,6-27,30-34
+tests/test_ex11_parse_errors.py
+  h_606d960bac5d85 1,6-8,11-17,20-23,25-26,28-38
+tests/test_ex12_managed_resource.py
+  h_606d960bac5d85 3-4,8-14,16-37
+tests/test_ex13_instance_state.py
+  h_606d960bac5d85 4-33
+tests/test_ex14_value_records.py
+  h_606d960bac5d85 3-4,8-33
+tests/test_ex15_repeatable_iterable.py
+  h_606d960bac5d85 1,6-36
+tests/test_ex16_merge_streams.py
+  h_606d960bac5d85 1,6-50
+tests/test_ex17_bracket_stack.py
+  h_606d960bac5d85 1,6-8,11-12,15-25
+tests/test_ex18_queue_paths.py
+  h_606d960bac5d85 4-16,19-23,25-28,30-32,35-37
+tests/test_ex19_lower_bound.py
+  h_606d960bac5d85 1,27-28,31-33,35-52
+tests/test_ex20_stable_priority_queue.py
+  h_606d960bac5d85 1,6-40
+tests/test_ex21_counters.py
+  h_606d960bac5d85 1,6-8,11-12,14-22
+tests/test_ex22_csv_records.py
+  h_606d960bac5d85 2-3,8-20,22-25,28-32
+tests/test_ex23_argparse.py
+  h_606d960bac5d85 2-3,8-40
+tests/test_ex24_run_report.py
+  h_606d960bac5d85 2-3,8-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "810c15a84de000360be0ef1a0055b6e161933633",
+  "prompts": {},
+  "humans": {
+    "h_606d960bac5d85": {
+      "author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
