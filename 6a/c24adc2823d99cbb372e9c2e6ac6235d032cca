@@ -1,0 +1,24 @@
+.gitignore
+  h_606d960bac5d85 4
+README.md
+  h_606d960bac5d85 3,7,10-11,14-20,33
+extras/interpreter.md
+  h_606d960bac5d85 8-9
+extras/virtual-environments.md
+  h_606d960bac5d85 13,23,25,35
+pyproject.toml
+  h_606d960bac5d85 1-11
+uv.lock
+  h_606d960bac5d85 1-174
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6ac24adc2823d99cbb372e9c2e6ac6235d032cca",
+  "prompts": {},
+  "humans": {
+    "h_606d960bac5d85": {
+      "author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
