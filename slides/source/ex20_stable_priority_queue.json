@@ -1,5 +1,6 @@
 {
   "title": "Priority queues and ties",
+  "subtitle": "A new job arrives while two are waiting. Which job runs next?",
   "slides": [
     {
       "title": "A priority queue removes the lowest priority number",
@@ -77,6 +78,10 @@
         "print(priorities[0])"
       ],
       "takeaway": "The prints give 4 and -3. Insertions and removals rearrange entries along a tree path whose length grows logarithmically with heap size."
+    },
+    {
+      "section": "Ordering jobs with equal priority",
+      "subtitle": "How do you break a tie between jobs that Python cannot compare?"
     },
     {
       "title": "Equal priorities require a tie rule",

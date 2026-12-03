@@ -1,5 +1,6 @@
 {
   "title": "Importing and running a Python module",
+  "subtitle": "Which lines run on import, and which run when you start the command?",
   "slides": [
     {
       "title": "Import executes the statements in a file",
@@ -44,6 +45,10 @@
         "    print(clean_label(\" ready \"))"
       ],
       "takeaway": "python -m labels prints READY. Importing labels produces no output, and the importing code can still call labels.clean_label('ready')."
+    },
+    {
+      "section": "Reading the command’s input",
+      "subtitle": "How much input remains if the module reads one line during import?"
     },
     {
       "title": "Each read advances the input stream",

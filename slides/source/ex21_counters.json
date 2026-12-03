@@ -1,5 +1,6 @@
 {
   "title": "Counting and ranking labels",
+  "subtitle": "Which labels appear most often, and which one comes first in a tie?",
   "slides": [
     {
       "title": "A Counter records how often each label appears",

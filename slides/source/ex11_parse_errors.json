@@ -1,5 +1,6 @@
 {
   "title": "Integer conversion and error reporting",
+  "subtitle": "A file contains one count per line. What should the error say if a line contains “3.5”?",
   "slides": [
     {
       "title": "int() raises ValueError on invalid text",
@@ -31,6 +32,10 @@
         "    raise RuntimeError(\"invalid count in column 7\") from original"
       ],
       "takeaway": "Python reports ValueError, followed by RuntimeError. A program catching that RuntimeError can read its __cause__ to inspect the original ValueError."
+    },
+    {
+      "section": "Finding which operation failed",
+      "subtitle": "Did the input fail to supply a line, or did Python fail to convert one?"
     },
     {
       "title": "Fetching a line can also raise ValueError",

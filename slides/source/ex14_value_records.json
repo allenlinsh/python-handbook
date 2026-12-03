@@ -1,5 +1,6 @@
 {
   "title": "Value equality and dictionary keys",
+  "subtitle": "Can you find a saved result using a new record with the same fields?",
   "slides": [
     {
       "title": "Equal records can be separate objects",
@@ -25,6 +26,10 @@
         "print(first == second)   # False"
       ],
       "takeaway": "The comparison uses the current field values each time. Changing the first sample leaves the second at [12, 18]."
+    },
+    {
+      "section": "Using a record as a dictionary key",
+      "subtitle": "What must stay consistent so you can look up a saved record?"
     },
     {
       "title": "A dictionary looks up a key by hash and equality",

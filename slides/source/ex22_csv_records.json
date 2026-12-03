@@ -1,5 +1,6 @@
 {
   "title": "Reading CSV records",
+  "subtitle": "How can one CSV field contain a comma or even a line break?",
   "slides": [
     {
       "title": "A CSV record is a list of fields",

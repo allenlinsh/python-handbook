@@ -1,5 +1,6 @@
 {
   "title": "Omitted and explicit arguments",
+  "subtitle": "How can a function tell whether you left a setting out or passed an empty value?",
   "slides": [
     {
       "title": "An omitted argument gets its default value",

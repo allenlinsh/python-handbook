@@ -132,40 +132,90 @@ def draw_slide(canvas, slide, scale):
         note.drawOn(canvas, MARGIN + 17, 32)
 
 
-def build(source):
-    deck = json.loads(source.read_text(encoding="utf-8"))
-    pages = deck["slides"]
-    if source.stem == "extra_environment":
-        section = "Optional lab"
-        starter = "extras/virtual-environments.md"
-    else:
-        section = f"Practice {source.stem[2:4]}"
-        starter = f"exercises/{source.stem}.py"
-    label = f"{section} / {deck['title']}"
-    canvas = Canvas(str(HERE / source.with_suffix(".pdf").name), pagesize=(WIDTH, HEIGHT),
-                    invariant=True, pageCompression=True)
-    canvas.setTitle(label)
-    canvas.setAuthor("Python handbook")
-    for i, slide in enumerate(pages, 1):
+def fit_slide(canvas, slide):
+    for scale in (1, 0.96, 0.92, 0.88, 0.84):
+        try:
+            draw_slide(None, slide, scale)
+        except DoesNotFit:
+            if scale == 0.84:
+                raise
+        else:
+            draw_slide(canvas, slide, scale)
+            return
+
+
+def page_header(canvas, page, total, label, starter_url):
+    if label:
         canvas.setFillColor(BLUE)
         canvas.setFont("VeraBold", 11)
         canvas.drawString(MARGIN, 495.5, label)
         right = MARGIN + pdfmetrics.stringWidth(label, "VeraBold", 11)
-        canvas.linkURL(f"https://github.com/allenlinsh/python-handbook/blob/main/{starter}",
-                       (MARGIN, 492, right, 508), thickness=0)
-        canvas.setFillColor(MUTED)
-        canvas.setFont("Vera", 11)
-        canvas.drawRightString(WIDTH - MARGIN, 495.5, f"{i} / {len(pages)}")
-        rule(canvas, MARGIN, 482, COLUMN)
-        for scale in (1, 0.96, 0.92, 0.88, 0.84):
-            try:
-                draw_slide(None, slide, scale)
-            except DoesNotFit:
-                if scale == 0.84:
-                    raise
-                continue
-            draw_slide(canvas, slide, scale)
-            break
+        canvas.linkURL(starter_url, (MARGIN, 492, right, 508), thickness=0)
+    canvas.setFillColor(MUTED)
+    canvas.setFont("Vera", 11)
+    canvas.drawRightString(WIDTH - MARGIN, 495.5, f"{page} / {total}")
+    rule(canvas, MARGIN, 482, COLUMN)
+
+
+def divider_heading(title):
+    # Balance two lines when the title exceeds the full column.
+    def width(text):
+        return pdfmetrics.stringWidth(text, "VeraBold", 44)
+
+    if width(title) > COLUMN and "\n" not in title:
+        words = title.split()
+        breaks = [(" ".join(words[:i]), " ".join(words[i:])) for i in range(1, len(words))]
+        if breaks:
+            first, second = min(breaks, key=lambda lines: max(map(width, lines)))
+            if max(width(first), width(second)) <= COLUMN:
+                title = first + "\n" + second
+    return paragraph(title, COLUMN, 44, "VeraBold", spacing=1.12)
+
+
+def draw_divider(canvas, label, title, subtitle, starter_url=None):
+    kicker = paragraph(label, COLUMN, 15, "VeraBold", BLUE)
+    bottom = draw_text(canvas, kicker, MARGIN, 330)
+    if starter_url:
+        right = MARGIN + pdfmetrics.stringWidth(label, "VeraBold", 15)
+        canvas.linkURL(starter_url, (MARGIN, bottom, right, 330), thickness=0)
+    heading = divider_heading(title)
+    bottom = draw_text(canvas, heading, MARGIN, 296)
+    if subtitle:
+        prompt = paragraph(subtitle, COLUMN, 20, color=MUTED)
+        bottom = draw_text(canvas, prompt, MARGIN, bottom - 22)
+    if bottom < 32:
+        raise DoesNotFit(f"Title and subtitle exceed the page: {title}")
+
+
+def build(source):
+    deck = json.loads(source.read_text(encoding="utf-8"))
+    cover = {"section": deck["title"], "subtitle": deck.get("subtitle")}
+    pages = [cover, *deck["slides"]]
+    if source.stem == "extra_environment":
+        label = "Optional lab"
+        starter = "extras/virtual-environments.md"
+    else:
+        label = f"Practice {source.stem[2:4]}"
+        starter = f"exercises/{source.stem}.py"
+    breadcrumb = f"{label} / {deck['title']}"
+    starter_url = f"https://github.com/allenlinsh/python-handbook/blob/main/{starter}"
+    canvas = Canvas(str(HERE / source.with_suffix(".pdf").name), pagesize=(WIDTH, HEIGHT),
+                    invariant=True, pageCompression=True)
+    canvas.setTitle(breadcrumb)
+    canvas.setAuthor("Python handbook")
+    section_number = 0
+    for page, slide in enumerate(pages, 1):
+        if "section" in slide:
+            section_number += 1
+            canvas.setFillColor(PALE)
+            canvas.rect(0, 0, WIDTH, HEIGHT, fill=1, stroke=0)
+        page_header(canvas, page, len(pages), breadcrumb if page > 1 else None, starter_url)
+        if "section" in slide:
+            section_label = label if page == 1 else f"Section {section_number}"
+            draw_divider(canvas, section_label, slide["section"], slide.get("subtitle"),
+                         starter_url if page == 1 else None)
+        else:
+            fit_slide(canvas, slide)
         canvas.showPage()
     canvas.save()
 

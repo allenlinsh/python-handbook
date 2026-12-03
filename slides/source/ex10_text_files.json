@@ -1,5 +1,6 @@
 {
   "title": "Reading and writing text files",
+  "subtitle": "What happens to spaces, tabs and line endings when you copy a text file?",
   "slides": [
     {
       "title": "Reading a text file yields one string per line",
@@ -61,6 +62,10 @@
         "print(repr(\"41\\n\".removesuffix(\"\\n\")))"
       ],
       "takeaway": "The three results are '57', '\\t57 ', and '41'. Only the third string had a newline to remove."
+    },
+    {
+      "section": "Writing the copy",
+      "subtitle": "Which bytes should the new file contain after Python has read the original lines?"
     },
     {
       "title": "The writer chooses how to encode text",

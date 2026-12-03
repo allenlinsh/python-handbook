@@ -1,5 +1,6 @@
 {
   "title": "Function defaults",
+  "subtitle": "Can a second call change a dictionary returned by the first?",
   "slides": [
     {
       "title": "A default supplies a missing argument",
@@ -52,6 +53,10 @@
         "print(first[\"last\"], second[\"last\"])  # 14 27"
       ],
       "takeaway": "The second call writes to the default dictionary. The entry in my_scores still holds 14."
+    },
+    {
+      "section": "Choosing which object to use",
+      "subtitle": "When should the function keep the list you passed?"
     },
     {
       "title": "A dictionary created inside the function is new each time",

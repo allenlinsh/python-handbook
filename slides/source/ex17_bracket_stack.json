@@ -1,5 +1,6 @@
 {
   "title": "Matching nested brackets with a stack",
+  "subtitle": "([8]) and ([8)] contain the same characters. Why is only the first one balanced?",
   "slides": [
     {
       "title": "The most recent opening bracket must close first",

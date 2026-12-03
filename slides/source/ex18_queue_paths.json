@@ -1,5 +1,6 @@
 {
   "title": "Shortest paths in a directed graph",
+  "subtitle": "How do you find the shortest route when each node has several neighbors?",
   "slides": [
     {
       "title": "Path length counts edges",

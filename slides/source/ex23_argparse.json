@@ -1,5 +1,6 @@
 {
   "title": "Parsing command-line arguments",
+  "subtitle": "How does a command turn the text “320” into an image width?",
   "slides": [
     {
       "title": "Command-line arguments start as strings",
@@ -37,6 +38,10 @@
         "print(args.width, args.dry_run)"
       ],
       "takeaway": "The two lines are 160 False and 160 True. Neither call supplies --width, so both use the default."
+    },
+    {
+      "section": "Checking argument values",
+      "subtitle": "Only widths 160 and 320 are allowed. What happens if you pass 319?"
     },
     {
       "title": "An integer can fall outside the allowed range",

@@ -1,5 +1,6 @@
 {
   "title": "Unpacking values by position",
+  "subtitle": "How do you read a record with two required fields and any number of extra fields?",
   "slides": [
     {
       "title": "Two names take two values",

@@ -1,5 +1,6 @@
 {
   "title": "Binary search for an insertion position",
+  "subtitle": "Where should a value go in a sorted list that already contains several copies?",
   "slides": [
     {
       "title": "An insertion position can be between values",

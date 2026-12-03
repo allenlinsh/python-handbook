@@ -1,5 +1,6 @@
 {
   "title": "Sorting with keys and ties",
+  "subtitle": "Two print jobs have the same page count. Which one should come first?",
   "slides": [
     {
       "title": "A sort key selects the value Python compares",

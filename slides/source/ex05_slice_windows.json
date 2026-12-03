@@ -1,5 +1,6 @@
 {
   "title": "Indexing and slicing a sequence",
+  "subtitle": "Which neighbors can you include when the item you want is near the end of a list?",
   "slides": [
     {
       "title": "An index selects one item",

@@ -1,5 +1,6 @@
 {
   "title": "Comparing paired results",
+  "subtitle": "Two runs are missing different results. Which pairs can you compare?",
   "slides": [
     {
       "title": "Pair results by ID",
@@ -57,6 +58,10 @@
         "print(len(measurements), measurements[(\"A\", \"second\")])"
       ],
       "takeaway": "This prints 2 11. Check for a duplicate while the earlier measurement is still there."
+    },
+    {
+      "section": "Reading and writing the JSON report",
+      "subtitle": "How can you check the types and order of values in a saved report?"
     },
     {
       "title": "JSON distinguishes a Boolean from a number",

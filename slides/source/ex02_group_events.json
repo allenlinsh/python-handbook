@@ -1,5 +1,6 @@
 {
   "title": "Grouping values in input order",
+  "subtitle": "How do you keep each sensor’s readings in the order they arrived?",
   "slides": [
     {
       "title": "A dictionary maps a key to a value",

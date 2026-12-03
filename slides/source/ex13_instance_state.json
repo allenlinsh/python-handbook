@@ -1,5 +1,6 @@
 {
   "title": "Class attributes and instance attributes",
+  "subtitle": "When you change one object, why might a second object show the same change?",
   "slides": [
     {
       "title": "A class attribute can be shared by two instances",

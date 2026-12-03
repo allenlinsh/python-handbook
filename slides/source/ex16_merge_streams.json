@@ -1,5 +1,6 @@
 {
   "title": "Merging two sorted streams",
+  "subtitle": "How do you return the next event when timestamps arrive from two sorted inputs?",
   "slides": [
     {
       "title": "Two current timestamps determine the next output",

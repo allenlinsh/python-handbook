@@ -1,5 +1,6 @@
 {
   "title": "Generators and batches of JSON records",
+  "subtitle": "How many lines must you read before you can yield the first batch?",
   "slides": [
     {
       "title": "A generator pauses at yield",
@@ -63,6 +64,10 @@
         "print(received)"
       ],
       "takeaway": "This prints []. A caller who saves the first batch should still see its original records after requesting another batch."
+    },
+    {
+      "section": "Finding the line that failed",
+      "subtitle": "If the first batch is valid and the next line is damaged, what does the caller receive?"
     },
     {
       "title": "Report errors using the input line number",

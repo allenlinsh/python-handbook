@@ -1,5 +1,6 @@
 {
   "title": "Iterables, iterators and repeated reads",
+  "subtitle": "If two loops read the same sequence, can each start at the beginning?",
   "slides": [
     {
       "title": "An iterator remembers the next item",

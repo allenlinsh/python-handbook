@@ -1,5 +1,6 @@
 {
   "title": "Cache reads, writes and eviction",
+  "subtitle": "A full cache needs space for a new key. Which key should leave?",
   "slides": [
     {
       "title": "A cache stores values under keys",
@@ -42,6 +43,10 @@
         ]
       ],
       "takeaway": "Q entered before R, but the later read of Q made R the least recently used key."
+    },
+    {
+      "section": "Tracking the order of use",
+      "subtitle": "After you read a key, how can you record that it was the most recently used?"
     },
     {
       "title": "A dictionary lookup preserves insertion order",

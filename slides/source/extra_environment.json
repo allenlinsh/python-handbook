@@ -1,5 +1,6 @@
 {
   "title": "Python environments and package locations",
+  "subtitle": "Two projects have the same package. Which copy does Python import?",
   "slides": [
     {
       "title": "Each virtual environment has its own package directory",

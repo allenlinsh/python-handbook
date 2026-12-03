@@ -1,5 +1,6 @@
 {
   "title": "Context managers and cleanup",
+  "subtitle": "If a write fails halfway through a with block, what happens to the open file?",
   "slides": [
     {
       "title": "with runs code when a block starts and ends",
@@ -39,6 +40,10 @@
         "    print(\"exit\")"
       ],
       "takeaway": "A with trace() block that prints \"body\" displays enter, body, then exit on three lines."
+    },
+    {
+      "section": "Cleaning up after an error",
+      "subtitle": "What needs to be closed if opening the file succeeds but writing to it fails?"
     },
     {
       "title": "finally runs even when the body raises",
