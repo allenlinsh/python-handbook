@@ -12,6 +12,9 @@ While iterating, hold at most one unreturned record from each input.
     right = [(2, "a"), (3, "b")]
     # Predict the four labels before implementing the merge.
 
+Check your prediction:
+https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-16
+
 https://docs.python.org/3/tutorial/classes.html#generators
 """
 

@@ -1,6 +1,10 @@
 """01 · Function defaults
 
 Predict what the two calls at the bottom will print. Run this file to check.
+
+Check your prediction:
+https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-01
+
 Fix collect_batch so a call without a buffer starts with a fresh list.
 When the caller supplies a list, append the events to that list and return it.
 

@@ -9,6 +9,9 @@ fresh iterator that advances independently and raises StopIteration at the end.
     first, second = iter(events), iter(events)
     # Predict next(first), next(first), next(second).
 
+Check your prediction:
+https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-15
+
 https://docs.python.org/3/tutorial/classes.html#iterators
 """
 

@@ -8,6 +8,9 @@ When both numbers tie, preserve arrival order. The input may be any iterable.
 
 Predict the order if both elapsed times are 8.
 
+Check your prediction:
+https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-08
+
 Reading: https://docs.python.org/3/howto/sorting.html#sort-stability-and-complex-sorts
 """
 

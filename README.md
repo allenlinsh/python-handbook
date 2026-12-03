@@ -21,7 +21,7 @@ The first run sets up Python 3.10 or newer and installs pytest. Tests run in exe
 
 ## Exercises
 
-Each lecture works through a different example. Try its final question on paper, then open the starter. The blue header in each PDF also links to its exercise.
+Each lecture works through a different example. Try its final question on paper, then open the starter. The blue header in each PDF also links to its exercise. When a starter asks you to predict an outcome, follow its “Check your prediction” link. Open the matching question in the [warm-up answers](warmups.md) to see the result and why it happens.
 
 | Unit | Lecture | Exercise |
 | --- | --- | --- |

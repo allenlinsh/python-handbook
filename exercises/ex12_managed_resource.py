@@ -9,6 +9,9 @@ exception if cleanup succeeds. If opening fails, propagate that error.
 Example: with managed(open_log) as log: log.write("ready")
 Predict when open_log and log.close run if write raises an exception.
 
+Check your prediction:
+https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-12
+
 https://docs.python.org/3/library/contextlib.html#contextlib.contextmanager
 """
 

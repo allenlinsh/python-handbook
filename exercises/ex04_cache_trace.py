@@ -5,6 +5,9 @@ used least recently. Predict the reads and the evicted key for this example:
 
     capacity 2: put A=1, put B=2, get A, put C=3
 
+Check your prediction:
+https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-04
+
 After passing, reimplement the function in a fresh file from its tests alone.
 Use a new trace to explain which operation changed the eviction order.
 

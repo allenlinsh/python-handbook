@@ -9,6 +9,9 @@ Callers must pass label and limit by name. Adjust the function signature.
 
 Predict how the same call behaves when you leave out limit entirely.
 
+Check your prediction:
+https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-07
+
 Reading: https://docs.python.org/3/tutorial/controlflow.html#special-parameters
 """
 

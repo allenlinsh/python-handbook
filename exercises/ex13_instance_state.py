@@ -7,6 +7,9 @@ from different runs. Predict the two snapshots before editing:
     a.record("started")
     a.snapshot(), b.snapshot()
 
+Check your prediction:
+https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-13
+
 Fix RunHistory. A new history starts empty. record(name) appends one string.
 snapshot() returns a tuple of events in insertion order, including repeats.
 Later writes must leave previously returned snapshots unchanged.

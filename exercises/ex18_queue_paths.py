@@ -10,6 +10,9 @@ edges. Return None for an unreachable goal and [start] when start == goal.
 Predict the path if "a" also points directly to "c". Use a queue to visit
 each reachable node at most once. Aim for O(V + E) time and O(V) extra space.
 
+Check your prediction:
+https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-18
+
 Reading: https://docs.python.org/3/library/collections.html#collections.deque
 """
 

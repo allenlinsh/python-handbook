@@ -12,6 +12,9 @@ IndexError on an empty pop. Each operation should take O(log n) time or less.
 
 Predict the order if another job with priority 1 arrives before the first pop.
 
+Check your prediction:
+https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-20
+
 Reading: https://docs.python.org/3/library/heapq.html#priority-queue-implementation-notes
 """
 
