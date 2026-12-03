@@ -1,0 +1,64 @@
+slides/build.py
+  h_606d960bac5d85 135-189,192-193,195,198,200-201,204,206-218
+slides/source/ex01_function_defaults.json
+  h_606d960bac5d85 3,57-60
+slides/source/ex02_group_events.json
+  h_606d960bac5d85 3
+slides/source/ex03_stream_jsonl.json
+  h_606d960bac5d85 3,68-71
+slides/source/ex04_cache_trace.json
+  h_606d960bac5d85 3,47-50
+slides/source/ex05_slice_windows.json
+  h_606d960bac5d85 3
+slides/source/ex06_unpack_records.json
+  h_606d960bac5d85 3
+slides/source/ex07_keyword_options.json
+  h_606d960bac5d85 3
+slides/source/ex08_rank_results.json
+  h_606d960bac5d85 3
+slides/source/ex09_importable_cli.json
+  h_606d960bac5d85 3,49-52
+slides/source/ex10_text_files.json
+  h_606d960bac5d85 3,66-69
+slides/source/ex11_parse_errors.json
+  h_606d960bac5d85 3,36-39
+slides/source/ex12_managed_resource.json
+  h_606d960bac5d85 3,44-47
+slides/source/ex13_instance_state.json
+  h_606d960bac5d85 3
+slides/source/ex14_value_records.json
+  h_606d960bac5d85 3,30-33
+slides/source/ex15_repeatable_iterable.json
+  h_606d960bac5d85 3
+slides/source/ex16_merge_streams.json
+  h_606d960bac5d85 3
+slides/source/ex17_bracket_stack.json
+  h_606d960bac5d85 3
+slides/source/ex18_queue_paths.json
+  h_606d960bac5d85 3
+slides/source/ex19_lower_bound.json
+  h_606d960bac5d85 3
+slides/source/ex20_stable_priority_queue.json
+  h_606d960bac5d85 3,82-85
+slides/source/ex21_counters.json
+  h_606d960bac5d85 3
+slides/source/ex22_csv_records.json
+  h_606d960bac5d85 3
+slides/source/ex23_argparse.json
+  h_606d960bac5d85 3,42-45
+slides/source/ex24_run_report.json
+  h_606d960bac5d85 3,62-65
+slides/source/extra_environment.json
+  h_606d960bac5d85 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f8e1b79b43b2181dd9ad318b55957ddb77d0abb6",
+  "prompts": {},
+  "humans": {
+    "h_606d960bac5d85": {
+      "author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
