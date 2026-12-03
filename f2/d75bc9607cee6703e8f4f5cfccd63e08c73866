@@ -1,0 +1,48 @@
+README.md
+  h_606d960bac5d85 24
+exercises/ex01_function_defaults.py
+  h_606d960bac5d85 4-7
+exercises/ex04_cache_trace.py
+  h_606d960bac5d85 8-10
+exercises/ex05_slice_windows.py
+  h_606d960bac5d85 8-10
+exercises/ex06_unpack_records.py
+  h_606d960bac5d85 12-14
+exercises/ex07_keyword_options.py
+  h_606d960bac5d85 12-14
+exercises/ex08_rank_results.py
+  h_606d960bac5d85 11-13
+exercises/ex12_managed_resource.py
+  h_606d960bac5d85 12-14
+exercises/ex13_instance_state.py
+  h_606d960bac5d85 10-12
+exercises/ex14_value_records.py
+  h_606d960bac5d85 13-15
+exercises/ex15_repeatable_iterable.py
+  h_606d960bac5d85 12-14
+exercises/ex16_merge_streams.py
+  h_606d960bac5d85 15-17
+exercises/ex17_bracket_stack.py
+  h_606d960bac5d85 12-14
+exercises/ex18_queue_paths.py
+  h_606d960bac5d85 13-15
+exercises/ex19_lower_bound.py
+  h_606d960bac5d85 13-15
+exercises/ex20_stable_priority_queue.py
+  h_606d960bac5d85 15-17
+exercises/ex21_counters.py
+  h_606d960bac5d85 9-12
+warmups.md
+  h_606d960bac5d85 1-147
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f2d75bc9607cee6703e8f4f5cfccd63e08c73866",
+  "prompts": {},
+  "humans": {
+    "h_606d960bac5d85": {
+      "author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
