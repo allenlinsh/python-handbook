@@ -8,6 +8,8 @@ Reading: https://docs.python.org/3/tutorial/classes.html#generators
          https://docs.python.org/3/tutorial/inputoutput.html#saving-structured-data-with-json
 """
 
+import json
+
 
 def read_batches(lines, batch_size):
     """Yield lists of parsed objects in input order, including a final partial list.
@@ -17,4 +19,20 @@ def read_batches(lines, batch_size):
     For invalid JSON, a blank line or a non-object, raise ValueError with the
     one-based line number in the message (for example, "line 3").
     """
-    raise NotImplementedError("Implement read_batches")
+    if batch_size <= 0:
+        raise ValueError("batch_size must be greater than 0")
+
+    batch = []
+    for line_num, line in enumerate(lines, start=1):
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError as e:
+            raise ValueError(f"line {line_num}: {e.msg}") from e
+        if not isinstance(record, dict):
+            raise ValueError(f"line {line_num}: expected a JSON object")
+        batch.append(record)
+        if len(batch) == batch_size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch

@@ -9,6 +9,8 @@ Raise ValueError if either required field is missing.
 
 Predict what the tags list contains if the input has exactly two fields.
 
+[]
+
 Check your prediction:
 https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-06
 
@@ -17,4 +19,5 @@ Reading: https://docs.python.org/3/reference/simple_stmts.html#assignment-statem
 
 
 def unpack_record(fields):
-    raise NotImplementedError("Unpack the required fields and collect the tags.")
+    run_id, score, *tags = fields
+    return (run_id, score, tags)

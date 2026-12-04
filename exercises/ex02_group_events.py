@@ -15,4 +15,9 @@ https://docs.python.org/3/tutorial/datastructures.html#sets
 
 
 def group_events(events):
-    raise NotImplementedError("Group the events and handle repeated IDs.")
+    mapping: dict[str, set] = {}
+    for key, val in events:
+        if key not in mapping:
+            mapping[key] = set()
+        mapping[key].add(val)
+    return {k: list(v) for k, v in mapping.items()}

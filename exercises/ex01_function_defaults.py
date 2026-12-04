@@ -2,6 +2,9 @@
 
 Predict what the two calls at the bottom will print. Run this file to check.
 
+["start"]
+["start", "stop"]
+
 Check your prediction:
 https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-01
 
@@ -13,7 +16,9 @@ https://docs.python.org/3/tutorial/controlflow.html#default-argument-values
 """
 
 
-def collect_batch(events, buffer=[]):
+def collect_batch(events, buffer=None):
+    if buffer is None:
+        buffer = []
     buffer.extend(events)
     return buffer
 
