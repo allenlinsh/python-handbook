@@ -1,0 +1,24 @@
+exercises/ex01_function_defaults.py
+  h_606d960bac5d85 5-7,19-21
+exercises/ex02_group_events.py
+  h_606d960bac5d85 18-23
+exercises/ex03_stream_jsonl.py
+  h_606d960bac5d85 11-12,22-38
+exercises/ex04_cache_trace.py
+  h_606d960bac5d85 8-15,35-96
+exercises/ex05_slice_windows.py
+  h_606d960bac5d85 8-9,23-51
+exercises/ex06_unpack_records.py
+  h_606d960bac5d85 12-13,22-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "30b5280b688eeaaf3ccddd9c272d28d77459c4bf",
+  "prompts": {},
+  "humans": {
+    "h_606d960bac5d85": {
+      "author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
