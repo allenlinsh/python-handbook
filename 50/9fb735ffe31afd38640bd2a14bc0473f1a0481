@@ -1,0 +1,22 @@
+exercises/ex07_keyword_options.py
+  h_606d960bac5d85 12-13,20,22-28
+exercises/ex08_rank_results.py
+  h_606d960bac5d85 11-12,21-29
+exercises/ex09_importable_cli.py
+  h_606d960bac5d85 14-16,19-31,35-36
+exercises/ex10_text_files.py
+  h_606d960bac5d85 19-27
+exercises/ex11_parse_errors.py
+  h_606d960bac5d85 22-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "509fb735ffe31afd38640bd2a14bc0473f1a0481",
+  "prompts": {},
+  "humans": {
+    "h_606d960bac5d85": {
+      "author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
