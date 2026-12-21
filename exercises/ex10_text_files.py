@@ -16,4 +16,12 @@ https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files
 
 
 def copy_manifest(source, destination):
-    raise NotImplementedError("Copy the manifest and normalize its line endings.")
+    lines_copied = 0
+    with source.open("r", encoding="utf-8") as input_file:
+        with destination.open("w", encoding="utf-8", newline="\n") as output_file:
+            for line in input_file:
+                if not line.endswith("\n"):
+                    line += "\n"
+                output_file.write(line)
+                lines_copied += 1
+    return lines_copied

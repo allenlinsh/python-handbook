@@ -8,6 +8,8 @@ When both numbers tie, preserve arrival order. The input may be any iterable.
 
 Predict the order if both elapsed times are 8.
 
+[("z", 1, 8), ("a", 1, 8)]
+
 Check your prediction:
 https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-08
 
@@ -16,4 +18,12 @@ Reading: https://docs.python.org/3/howto/sorting.html#sort-stability-and-complex
 
 
 def rank_results(records):
-    raise NotImplementedError("Rank by score and elapsed time, preserving exact ties.")
+    return sorted(records, key=(lambda x: (-x[1], x[2])))
+
+
+def rank_results_alt(records):
+    def rank_fn(record):
+        _, score, elapsed_ms = record
+        return -score, elapsed_ms
+
+    return sorted(records, key=rank_fn)

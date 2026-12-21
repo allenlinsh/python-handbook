@@ -19,4 +19,11 @@ class CountParseError(ValueError):
 
 
 def parse_counts(lines):
-    raise NotImplementedError("Parse counts and identify the first invalid input.")
+    updated = []
+    for num, line in enumerate(lines, start=1):
+        try:
+            parsed = int(line, 10)
+        except ValueError as original:
+            raise CountParseError(f"line {num}: {repr(line)}") from original
+        updated.append(parsed)
+    return updated

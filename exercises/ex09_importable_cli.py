@@ -11,9 +11,26 @@ consume input nor print. Try importing it and running it as a command.
 https://docs.python.org/3/tutorial/modules.html#executing-modules-as-scripts
 """
 
+from io import StringIO
+import sys
+
 
 def count_records(lines):
-    raise NotImplementedError("Count the nonblank input lines.")
+    count = 0
+    for line in lines:
+        if StringIO(line).readline().strip() != "":
+            count += 1
+    return count
+
+
+def count_records_alt(lines):
+    count = 0
+    for line in lines:
+        if line.strip() != "":
+            count += 1
+    return count
 
 
 # Add the command entry point here.
+if __name__ == "__main__":
+    print(count_records(sys.stdin))
