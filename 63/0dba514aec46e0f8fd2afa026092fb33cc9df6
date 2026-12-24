@@ -1,0 +1,103 @@
+exercises/ex33_configurations.py
+  s_0e4f19ce1522cc::t_5a4a74526352e3 1-23
+warmups.md
+  s_0e4f19ce1522cc::t_5a4a74526352e3 148-237
+exercises/ex30_components.py
+  s_0e4f19ce1522cc::t_5a4a74526352e3 1-23
+solutions/ex31_job_order.py
+  s_0e4f19ce1522cc::t_5a4a74526352e3 1-22
+extras/virtual-environments.md
+  s_0e4f19ce1522cc::t_5a4a74526352e3 3
+tests/test_ex34_minimum_path.py
+  s_0e4f19ce1522cc::t_5a4a74526352e3 1-35
+README.md
+  s_0e4f19ce1522cc::t_937d721792d1a4 3,52-61
+exercises/ex25_pair_sum.py
+  s_0e4f19ce1522cc::t_a6de762f46e941 1-20
+exercises/ex26_unique_window.py
+  s_0e4f19ce1522cc::t_ffa1f0fdabe58a 1-20
+exercises/ex27_reverse_list.py
+  s_0e4f19ce1522cc::t_105ea07c0b3f54 1-29
+exercises/ex28_tree_depth.py
+  s_0e4f19ce1522cc::t_87237927f93e6c 1-29
+exercises/ex29_validate_bst.py
+  s_0e4f19ce1522cc::t_c73de2406bff4a 1-24
+exercises/ex31_job_order.py
+  s_0e4f19ce1522cc::t_cd5800bb7b62aa 1-24
+exercises/ex32_prefix_cache.py
+  s_0e4f19ce1522cc::t_840c019bbbcdc8 1-31
+exercises/ex34_minimum_path.py
+  s_0e4f19ce1522cc::t_4dbee2bbf4e1c1 1-22
+slides/source/ex25_pair_sum.json
+  s_0e4f19ce1522cc::t_95ae9dbbdeffb4 1-105
+slides/source/ex26_unique_window.json
+  s_0e4f19ce1522cc::t_28646df4874c3d 1-126
+slides/source/ex27_reverse_list.json
+  s_0e4f19ce1522cc::t_7dc42db6e1360c 1-104
+slides/source/ex28_tree_depth.json
+  s_0e4f19ce1522cc::t_d7a27354334c06 1-148
+slides/source/ex29_validate_bst.json
+  s_0e4f19ce1522cc::t_8734934c791dbd 1-123
+slides/source/ex30_components.json
+  s_0e4f19ce1522cc::t_c9ec4ab6113895 1-94
+slides/source/ex31_job_order.json
+  s_0e4f19ce1522cc::t_070f67ff6d9c3a 1-130
+slides/source/ex32_prefix_cache.json
+  s_0e4f19ce1522cc::t_1c542c8cb9cb39 1-140
+slides/source/ex33_configurations.json
+  s_0e4f19ce1522cc::t_c53f509285f72b 1-113
+slides/source/ex34_minimum_path.json
+  s_0e4f19ce1522cc::t_c2d7670bf4394f 1-153
+solutions/ex25_pair_sum.py
+  s_0e4f19ce1522cc::t_0f6df93e62104d 1-14
+solutions/ex26_unique_window.py
+  s_0e4f19ce1522cc::t_67cfb1d49f397d 1-15
+solutions/ex27_reverse_list.py
+  s_0e4f19ce1522cc::t_128d5e90c4a515 1-18
+solutions/ex28_tree_depth.py
+  s_0e4f19ce1522cc::t_3eb13f8d011325 1-14
+solutions/ex29_validate_bst.py
+  s_0e4f19ce1522cc::t_3250ffaaa54379 1-14
+solutions/ex30_components.py
+  s_0e4f19ce1522cc::t_0a1def2d97deea 1-19
+solutions/ex32_prefix_cache.py
+  s_0e4f19ce1522cc::t_105afaf02d8872 1-31
+solutions/ex33_configurations.py
+  s_0e4f19ce1522cc::t_b695ea538b3555 1-27
+solutions/ex34_minimum_path.py
+  s_0e4f19ce1522cc::t_e85efaac8e4765 1-14
+tests/test_ex25_pair_sum.py
+  s_0e4f19ce1522cc::t_99854ccd2db04d 1-25
+tests/test_ex26_unique_window.py
+  s_0e4f19ce1522cc::t_703aba62904d02 1-24
+tests/test_ex27_reverse_list.py
+  s_0e4f19ce1522cc::t_f56f4e2e8b346b 1-38
+tests/test_ex28_tree_depth.py
+  s_0e4f19ce1522cc::t_4cbccc16912446 1-22
+tests/test_ex29_validate_bst.py
+  s_0e4f19ce1522cc::t_d45fc80e576ee4 1-27
+tests/test_ex30_components.py
+  s_0e4f19ce1522cc::t_7348442fd312b5 1-25
+tests/test_ex31_job_order.py
+  s_0e4f19ce1522cc::t_45f812f290304c 1-28
+tests/test_ex32_prefix_cache.py
+  s_0e4f19ce1522cc::t_19fa47c283d204 1-43
+tests/test_ex33_configurations.py
+  s_0e4f19ce1522cc::t_dac9511595a409 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "630dba514aec46e0f8fd2afa026092fb33cc9df6",
+  "prompts": {},
+  "sessions": {
+    "s_0e4f19ce1522cc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24032-8d48-7201-b3d0-d35fe3662116",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
