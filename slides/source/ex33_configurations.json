@@ -1,0 +1,113 @@
+{
+  "title": "Backtracking through compatible choices",
+  "subtitle": "How do you generate each valid selection exactly once?",
+  "slides": [
+    {
+      "title": "Choose each pair in input order",
+      "body": "A club has four activities in order. Select two. A selection containing art and music is the same pair whichever one you name first. After a choice, only consider later positions.",
+      "table": [
+        [
+          "First choice",
+          "Possible second choices"
+        ],
+        [
+          "art",
+          "music, swim, chess"
+        ],
+        [
+          "music",
+          "swim, chess"
+        ],
+        [
+          "swim",
+          "chess"
+        ],
+        [
+          "chess",
+          "None"
+        ]
+      ],
+      "takeaway": "There are six pairs. Beginning with chess leaves zero choices for the second position."
+    },
+    {
+      "title": "Reject a conflict when it first appears",
+      "body": "Art and swim overlap. Music and chess overlap. When considering a second activity, check it against the one already selected.",
+      "table": [
+        [
+          "First choice",
+          "Rejected",
+          "Valid pairs"
+        ],
+        [
+          "art",
+          "swim",
+          "art + music, art + chess"
+        ],
+        [
+          "music",
+          "chess",
+          "music + swim"
+        ],
+        [
+          "swim",
+          "None",
+          "swim + chess"
+        ]
+      ],
+      "takeaway": "Four pairs remain. If we wanted three activities, every extension of art + swim would still contain the conflict. We can skip all of them."
+    },
+    {
+      "title": "Undo the most recent choice",
+      "body": "Keep the current selection in a list. Save a completed selection as a tuple. Then remove the last item to try another choice in the same position. That undo step is called backtracking.",
+      "code": [
+        "chosen = [\"art\"]",
+        "chosen.append(\"music\")",
+        "saved = tuple(chosen)",
+        "chosen.pop()",
+        "chosen.append(\"chess\")",
+        "print(saved, chosen)"
+      ],
+      "takeaway": "The saved pair is ('art', 'music'). The current choice is ['art', 'chess']. Saving the list itself would make later edits change earlier results."
+    },
+    {
+      "title": "Check how many choices remain",
+      "body": "Suppose you need three activities. After choosing swim first, only chess is available. Even before checking times, there is no way to complete this selection.",
+      "table": [
+        [
+          "First choice",
+          "Needed",
+          "Later positions",
+          "Enough positions?"
+        ],
+        [
+          "art",
+          "2",
+          "3",
+          "Yes"
+        ],
+        [
+          "music",
+          "2",
+          "2",
+          "Yes"
+        ],
+        [
+          "swim",
+          "2",
+          "1",
+          "No"
+        ]
+      ],
+      "takeaway": "Each recursive call can start at the position after the last selection. Save a result when zero choices remain. Stop when too few positions remain."
+    },
+    {
+      "title": "Practice with three spaces",
+      "body": "Choose three letters in the given order. A and D cannot appear together. B and E cannot appear together.",
+      "code": [
+        "names = [\"A\", \"B\", \"C\", \"D\", \"E\"]",
+        "conflicts = [(\"A\", \"D\"), (\"B\", \"E\")]"
+      ],
+      "takeaway": "Which complete selections begin with A? Which partial selections can you discard before picking a third letter?"
+    }
+  ]
+}

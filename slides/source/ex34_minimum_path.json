@@ -1,0 +1,153 @@
+{
+  "title": "Minimum cost paths in a grid",
+  "subtitle": "How can you compare routes without listing every possible path?",
+  "slides": [
+    {
+      "title": "The cheapest next step can cost more later",
+      "body": "Start in the upper left and finish in the lower right. Move only right or down. Pay each visited value once. The first move right costs 1 and the first move down costs 3.",
+      "table": [
+        [
+          "Row",
+          "Column 0",
+          "Column 1",
+          "Column 2"
+        ],
+        [
+          "0",
+          "2",
+          "1",
+          "8"
+        ],
+        [
+          "1",
+          "3",
+          "7",
+          "2"
+        ],
+        [
+          "2",
+          "1",
+          "1",
+          "2"
+        ]
+      ],
+      "takeaway": "Going right first forces a later visit to 8 or 7. Going down twice and then right twice costs 2 + 3 + 1 + 1 + 2 = 9."
+    },
+    {
+      "title": "Store the cheapest total to each cell",
+      "body": "The first row can only be reached from the left. The first column can only be reached from above. Add the costs along each edge, starting with 2.",
+      "table": [
+        [
+          "Total so far",
+          "Column 0",
+          "Column 1",
+          "Column 2"
+        ],
+        [
+          "Row 0",
+          "2",
+          "3",
+          "11"
+        ],
+        [
+          "Row 1",
+          "5",
+          "?",
+          "?"
+        ],
+        [
+          "Row 2",
+          "6",
+          "?",
+          "?"
+        ]
+      ],
+      "takeaway": "Any route to the center must come through the 3 above or the 5 on the left. Its cheapest total is 7 + min(3, 5) = 10."
+    },
+    {
+      "title": "Reuse the cheaper arrival",
+      "body": "At each remaining cell, add its cost to the smaller of the totals above and to the left. Both routes end at the same cell, so either can take exactly the same remaining steps.",
+      "table": [
+        [
+          "Cell (row, column)",
+          "Above",
+          "Left",
+          "Cell cost",
+          "Total"
+        ],
+        [
+          "(1, 2)",
+          "11",
+          "10",
+          "2",
+          "12"
+        ],
+        [
+          "(2, 1)",
+          "10",
+          "6",
+          "1",
+          "7"
+        ],
+        [
+          "(2, 2)",
+          "12",
+          "7",
+          "2",
+          "9"
+        ]
+      ],
+      "takeaway": "This is dynamic programming. Each cell answers a smaller question once. Its neighbors reuse that answer."
+    },
+    {
+      "section": "Keep one row of totals",
+      "subtitle": "When can a new total replace the one directly above it?"
+    },
+    {
+      "title": "Update the row from left to right",
+      "body": "After row 1 the totals are [5, 10, 12]. Row 2 has costs [1, 1, 2]. Start by adding 1 to the first total. At column 1, the 10 still comes from above and the 6 already comes from the left.",
+      "table": [
+        [
+          "Last column updated",
+          "Slot 0",
+          "Slot 1",
+          "Slot 2"
+        ],
+        [
+          "Before row 2",
+          "5",
+          "10",
+          "12"
+        ],
+        [
+          "0",
+          "6",
+          "10",
+          "12"
+        ],
+        [
+          "1",
+          "6",
+          "7",
+          "12"
+        ],
+        [
+          "2",
+          "6",
+          "7",
+          "9"
+        ]
+      ],
+      "takeaway": "Each cell takes a constant number of operations. For r rows and c columns, that gives O(r * c) time and O(c) extra space."
+    },
+    {
+      "title": "Practice with a negative cost",
+      "body": "Use the same moves on this smaller grid. Work out the top row totals, then update them in place for the second row.",
+      "code": [
+        "grid = [[3, 4, 1],",
+        "        [2, -3, 5]]"
+      ],
+      "takeaway": "What totals remain after each row? Which two totals did you compare before adding the final 5?"
+    }
+  ]
+}

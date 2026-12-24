@@ -1,0 +1,130 @@
+{
+  "title": "Topological sorting with a queue",
+  "subtitle": "In what order can a build run its tasks when several tasks share a prerequisite?",
+  "slides": [
+    {
+      "title": "A task can run when its count reaches zero",
+      "body": "Each task lists the tasks it needs first. Count these unfinished prerequisites. A task with a count of zero can run immediately.",
+      "table": [
+        [
+          "Task",
+          "Needs first",
+          "Unfinished count"
+        ],
+        [
+          "bundle",
+          "compile, icons",
+          "2"
+        ],
+        [
+          "compile",
+          "fetch",
+          "1"
+        ],
+        [
+          "icons",
+          "fetch",
+          "1"
+        ],
+        [
+          "fetch",
+          "Nothing",
+          "0"
+        ],
+        [
+          "check",
+          "Nothing",
+          "0"
+        ]
+      ],
+      "takeaway": "Start the queue with fetch and check, in that order. An ordering that puts every prerequisite before its dependent tasks is called a topological order."
+    },
+    {
+      "title": "Find the tasks affected by each completion",
+      "body": "When fetch finishes, both compile and icons can run. To find them quickly, prepare a second dictionary in which each task lists the tasks waiting for it.",
+      "code": [
+        "needs = {\"bundle\": [\"compile\", \"icons\"], \"compile\": [\"fetch\"],",
+        "         \"icons\": [\"fetch\"], \"fetch\": [], \"check\": []}",
+        "waiting_for = {task: [] for task in needs}",
+        "for task, requirements in needs.items():",
+        "    for earlier in requirements:",
+        "        waiting_for[earlier].append(task)",
+        "print(waiting_for[\"fetch\"])"
+      ],
+      "takeaway": "The result is ['compile', 'icons']. Processing the input in dictionary order preserves the order of tasks released at the same time."
+    },
+    {
+      "title": "Earlier arrivals stay at the front",
+      "body": "Process the ready queue from the left. Decrease the count for each task waiting on the one just finished. Append tasks as their counts reach zero.",
+      "table": [
+        [
+          "Finished",
+          "Changed counts",
+          "Ready queue"
+        ],
+        [
+          "fetch",
+          "compile 0, icons 0",
+          "check, compile, icons"
+        ],
+        [
+          "check",
+          "None",
+          "compile, icons"
+        ],
+        [
+          "compile",
+          "bundle 1",
+          "icons"
+        ],
+        [
+          "icons",
+          "bundle 0",
+          "bundle"
+        ],
+        [
+          "bundle",
+          "None",
+          "Empty"
+        ]
+      ],
+      "takeaway": "The output order is fetch, check, compile, icons, bundle. Each task entered the queue once. Each prerequisite caused one decrease."
+    },
+    {
+      "title": "An empty queue can leave work unfinished",
+      "body": "Change fetch to require bundle. Now fetch needs bundle, bundle needs compile, and compile needs fetch. Following these requirements returns to the starting task. This is a cycle.",
+      "table": [
+        [
+          "Task",
+          "Unfinished count after check"
+        ],
+        [
+          "fetch",
+          "1"
+        ],
+        [
+          "compile",
+          "1"
+        ],
+        [
+          "icons",
+          "1"
+        ],
+        [
+          "bundle",
+          "2"
+        ]
+      ],
+      "takeaway": "Only check could run. If the queue empties before every task has run, a cycle prevents a complete order."
+    },
+    {
+      "title": "Practice with two releases",
+      "body": "Start with the tasks that have no prerequisites. Keep tasks in the order they became ready. Use input order for simultaneous arrivals.",
+      "code": [
+        "needs = {\"report\": [\"clean\", \"plot\"], \"plot\": [\"read\"],",
+        "         \"clean\": [\"read\"], \"read\": [], \"audit\": []}"
+      ],
+      "takeaway": "What is in the queue just after read finishes? When does report become ready?"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Python handbook
 
-Work through 24 exercises in order. Each file gives you a task, an example and a section of the Python documentation to read when you need it. The exercises use the Python standard library. The checks use pytest.
+Work through 34 exercises in order. Each file gives you a task, an example and a section of the Python documentation to read when you need it. The exercises use the Python standard library. The checks use pytest.
 
 ## Start
 
@@ -49,6 +49,16 @@ Each lecture works through a different example. Try its final question on paper,
 |  | [22 · Read CSV records](slides/ex22_csv_records.pdf) | [Starter](exercises/ex22_csv_records.py) |
 |  | [23 · Parse command arguments](slides/ex23_argparse.pdf) | [Starter](exercises/ex23_argparse.py) |
 |  | [24 · Compare two runs](slides/ex24_run_report.pdf) | [Starter](exercises/ex24_run_report.py) |
+| Data structures and algorithms II | [25 · Find a pair in sorted values](slides/ex25_pair_sum.pdf) | [Starter](exercises/ex25_pair_sum.py) |
+|  | [26 · Find the longest substring without repeats](slides/ex26_unique_window.pdf) | [Starter](exercises/ex26_unique_window.py) |
+|  | [27 · Reverse a linked list](slides/ex27_reverse_list.pdf) | [Starter](exercises/ex27_reverse_list.py) |
+|  | [28 · Measure the depth of a binary tree](slides/ex28_tree_depth.pdf) | [Starter](exercises/ex28_tree_depth.py) |
+|  | [29 · Validate a binary search tree](slides/ex29_validate_bst.pdf) | [Starter](exercises/ex29_validate_bst.py) |
+|  | [30 · Count connected components](slides/ex30_components.pdf) | [Starter](exercises/ex30_components.py) |
+|  | [31 · Order jobs by dependency](slides/ex31_job_order.pdf) | [Starter](exercises/ex31_job_order.py) |
+|  | [32 · Build a prefix cache](slides/ex32_prefix_cache.pdf) | [Starter](exercises/ex32_prefix_cache.py) |
+|  | [33 · Generate compatible configurations](slides/ex33_configurations.pdf) | [Starter](exercises/ex33_configurations.py) |
+|  | [34 · Find the minimum path cost](slides/ex34_minimum_path.pdf) | [Starter](exercises/ex34_minimum_path.py) |
 
 Open the worked solution after your attempt. [Python tutorial](https://docs.python.org/3/tutorial/) · [Solutions](solutions/)
 

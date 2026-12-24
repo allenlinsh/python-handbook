@@ -1,0 +1,123 @@
+{
+  "title": "Checking a binary search tree",
+  "subtitle": "Can every parent and child look correctly ordered while the full tree is invalid?",
+  "slides": [
+    {
+      "title": "A whole subtree must obey its root",
+      "body": "In a binary search tree, every value to the left of a node must be smaller than that node. Every value to its right must be larger. Start at 20.",
+      "table": [
+        [
+          "Node",
+          "Left child",
+          "Right child"
+        ],
+        [
+          "20",
+          "10",
+          "30"
+        ],
+        [
+          "10",
+          "5",
+          "24"
+        ],
+        [
+          "5, 24 and 30",
+          "None",
+          "None"
+        ]
+      ],
+      "takeaway": "24 is larger than its parent 10. But it lies in the left subtree of 20, so the tree violates the rule at 20."
+    },
+    {
+      "title": "Each step adds a restriction",
+      "body": "Start with no limits at 20. Going left sets an upper limit of 20. Going right from 10 sets a lower limit of 10. Both limits still apply at the next node.",
+      "table": [
+        [
+          "Position",
+          "Allowed values",
+          "Observed value"
+        ],
+        [
+          "Root",
+          "Any integer",
+          "20"
+        ],
+        [
+          "Left of 20",
+          "Below 20",
+          "10"
+        ],
+        [
+          "Right of 10",
+          "Above 10 and below 20",
+          "24"
+        ]
+      ],
+      "takeaway": "Replace 24 with 16 and both comparisons succeed. Equal values at either limit would still violate the strict ordering rule."
+    },
+    {
+      "title": "Pass the other limit down unchanged",
+      "body": "Try adding a child to 16 in the corrected tree. Values at 16 already have to lie between 10 and 20. A left step tightens the upper limit. A right step tightens the lower limit.",
+      "table": [
+        [
+          "Child of 16",
+          "Lower limit",
+          "Upper limit",
+          "Example that fits"
+        ],
+        [
+          "Left",
+          "10",
+          "16",
+          "13"
+        ],
+        [
+          "Right",
+          "16",
+          "20",
+          "18"
+        ]
+      ],
+      "takeaway": "An empty subtree is valid. For a real node, check the inherited limits, then check both children with their updated limits."
+    },
+    {
+      "title": "An absent limit can use None",
+      "body": "At the root either limit can be absent. Zero is a valid limit, so test explicitly for None before comparing. Here 0 is an active upper limit.",
+      "code": [
+        "upper = 0",
+        "for value in (-5, 0, 2):",
+        "    allowed = upper is None or value < upper",
+        "    print(value, allowed)"
+      ],
+      "takeaway": "Only -5 qualifies. Testing each node against at most two limits gives linear time. Active calls use space proportional to tree height."
+    },
+    {
+      "title": "Practice with a repeated ancestor",
+      "body": "The two nodes labeled 7 hold equal values. Trace the limits from the root to the leaf on the left of 11.",
+      "table": [
+        [
+          "Node",
+          "Left child",
+          "Right child"
+        ],
+        [
+          "7 at the root",
+          "3",
+          "11"
+        ],
+        [
+          "11",
+          "7 at a leaf",
+          "None"
+        ],
+        [
+          "3 and the leaf 7",
+          "None",
+          "None"
+        ]
+      ],
+      "takeaway": "What are the two limits at the leaf 7? Would replacing that leaf with 8 make the tree valid?"
+    }
+  ]
+}

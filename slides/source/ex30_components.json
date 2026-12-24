@@ -1,0 +1,94 @@
+{
+  "title": "Depth-first search and connected components",
+  "subtitle": "Which stations can you reach without leaving the rail network?",
+  "slides": [
+    {
+      "title": "One trip can use several links",
+      "body": "Each station lists its direct connections. Trains run both ways, so the link between A and B appears in both lists. Start at A and follow as many links as needed.",
+      "code": [
+        "links = {",
+        "    \"A\": [\"B\", \"C\"], \"B\": [\"A\"], \"C\": [\"A\", \"D\"],",
+        "    \"D\": [\"C\"], \"E\": [\"F\"], \"F\": [\"E\"], \"G\": []",
+        "}"
+      ],
+      "takeaway": "From A you can reach B, C and D. Together these four stations form a connected component. E and F form another. G is a component on its own."
+    },
+    {
+      "title": "A stack selects the most recent addition",
+      "body": "Use a list as a stack. Append stations on the right and pop the last one. Mark each station seen when adding it. Starting at A, add B and then C.",
+      "table": [
+        [
+          "Station removed",
+          "New stations",
+          "Stack after additions"
+        ],
+        [
+          "A",
+          "B, C",
+          "B, C"
+        ],
+        [
+          "C",
+          "D",
+          "B, D"
+        ],
+        [
+          "D",
+          "None",
+          "B"
+        ],
+        [
+          "B",
+          "None",
+          "Empty"
+        ]
+      ],
+      "takeaway": "The search visits D before returning to B. This is depth-first search (DFS). The link from C back to A leads to a station already seen."
+    },
+    {
+      "title": "An empty stack completes one component",
+      "body": "After the first search, scan the remaining keys in order. Skip each station that is already marked. Each unseen station begins a new search.",
+      "table": [
+        [
+          "Start",
+          "Stations newly marked",
+          "Component count"
+        ],
+        [
+          "A",
+          "A, B, C, D",
+          "1"
+        ],
+        [
+          "E",
+          "E, F",
+          "2"
+        ],
+        [
+          "G",
+          "G",
+          "3"
+        ]
+      ],
+      "takeaway": "G still counts. It enters the stack once and adds no neighbors. Keep the same set of seen stations across all three searches."
+    },
+    {
+      "title": "Count work by stations and links",
+      "body": "Each station enters the stack once. When removed, it contributes one scan of its neighbor list. Count the entries for this network.",
+      "code": [
+        "print(len(links))",
+        "print(sum(len(neighbors) for neighbors in links.values()))"
+      ],
+      "takeaway": "There are 7 stations and 8 neighbor entries for 4 links. For V stations and E links the work is O(V + E). The stack and seen set together use O(V) space."
+    },
+    {
+      "title": "Practice with one new link",
+      "body": "Return to the original network. Add one link from D to E in both directions. Start at A with a fresh stack and seen set.",
+      "code": [
+        "links[\"D\"].append(\"E\")",
+        "links[\"E\"].append(\"D\")"
+      ],
+      "takeaway": "Which stations does the first search visit, in order? How many searches are needed to visit every station?"
+    }
+  ]
+}

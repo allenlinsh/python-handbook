@@ -1,0 +1,104 @@
+{
+  "title": "Reversing a linked list",
+  "subtitle": "How do you change the direction of a link and still reach the rest of the list?",
+  "slides": [
+    {
+      "title": "Each node holds a value and a link",
+      "body": "A node is an object that stores a value and a reference to another node. Following next from the head visits the chain in order. None marks the end.",
+      "code": [
+        "from exercises.ex27_reverse_list import Node",
+        "c = Node(\"C\")",
+        "b = Node(\"B\", c)",
+        "a = Node(\"A\", b)",
+        "head = a",
+        "print(head.next.value, head.next.next.value)"
+      ],
+      "takeaway": "This prints B C. The names a, b and c let us inspect the same three objects as their links change."
+    },
+    {
+      "title": "Save the next node first",
+      "body": "The first node A will become the last. Before assigning None to its link, save a reference to B. Continue with the same objects.",
+      "code": [
+        "current = head",
+        "following = current.next",
+        "current.next = None",
+        "print(current.value, current.next)",
+        "print(following.value, following.next.value)"
+      ],
+      "takeaway": "The prints give A None and B C. The saved reference still lets us visit B and then C."
+    },
+    {
+      "title": "Two names identify the two chains",
+      "body": "After changing A, call it previous and move current to B. The chain starting at previous is reversed so far. The chain starting at current is still in its original order.",
+      "table": [
+        [
+          "After processing",
+          "Chain from previous",
+          "Chain from current"
+        ],
+        [
+          "Nothing",
+          "Empty",
+          "A, B, C"
+        ],
+        [
+          "A",
+          "A",
+          "B, C"
+        ],
+        [
+          "B",
+          "B, A",
+          "C"
+        ],
+        [
+          "C",
+          "C, B, A",
+          "Empty"
+        ]
+      ],
+      "takeaway": "At B, save C and point B back to A. At C, save None and point C back to B. The new head is C."
+    },
+    {
+      "title": "The original objects change their links",
+      "body": "After reversal, the variables a, b and c still name their original objects. You can use Python’s is operator to check which object a link reaches.",
+      "table": [
+        [
+          "Expression",
+          "Before reversal",
+          "After reversal"
+        ],
+        [
+          "a.next is b",
+          "True",
+          "False"
+        ],
+        [
+          "b.next is a",
+          "False",
+          "True"
+        ],
+        [
+          "c.next is b",
+          "False",
+          "True"
+        ],
+        [
+          "a.next is None",
+          "False",
+          "True"
+        ]
+      ],
+      "takeaway": "Changing each link once takes linear time. Only a few references are needed regardless of the chain length."
+    },
+    {
+      "title": "Practice with equal values",
+      "body": "Two different nodes have the same value. Trace the links by object name. Begin with first as the head.",
+      "code": [
+        "second = Node(5)",
+        "first = Node(5, second)"
+      ],
+      "takeaway": "After reversing the links, which object is the head? What do first.next and second.next refer to?"
+    }
+  ]
+}
