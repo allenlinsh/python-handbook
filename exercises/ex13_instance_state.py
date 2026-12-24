@@ -7,6 +7,8 @@ from different runs. Predict the two snapshots before editing:
     a.record("started")
     a.snapshot(), b.snapshot()
 
+"started" "started"
+
 Check your prediction:
 https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-13
 
@@ -19,7 +21,8 @@ https://docs.python.org/3/tutorial/classes.html#class-and-instance-variables
 
 
 class RunHistory:
-    events = []
+    def __init__(self):
+        self.events = []
 
     def record(self, name):
         self.events.append(name)

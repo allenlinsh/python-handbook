@@ -15,9 +15,9 @@ https://docs.python.org/3/tutorial/datastructures.html#sets
 
 
 def group_events(events):
-    mapping: dict[str, set] = {}
+    mapping: dict[str, dict[str, dict]] = {}
     for key, val in events:
         if key not in mapping:
-            mapping[key] = set()
-        mapping[key].add(val)
+            mapping[key] = dict()
+        mapping[key][val] = None
     return {k: list(v) for k, v in mapping.items()}

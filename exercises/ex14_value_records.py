@@ -10,12 +10,18 @@ Predict whether the lookup succeeds when the two objects are created separately:
     wins = {RunKey("forest", 7): 2}
     wins[RunKey("forest", 7)]
 
+Returns 2, because the values are str and int, which are both hashable.
+
 Check your prediction:
 https://github.com/allenlinsh/python-handbook/blob/main/warmups.md#exercise-14
 
 https://docs.python.org/3/library/dataclasses.html#dataclasses.dataclass
 """
 
+from dataclasses import dataclass
 
+
+@dataclass(frozen=True)
 class RunKey:
-    pass
+    scenario: str
+    seed: int
