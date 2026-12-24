@@ -145,3 +145,93 @@ The order is `{"id": "b"}`, the new priority-1 job, then `{"id": "a"}`. The two 
 Whichever label appeared first in the input. In `["retry", "ok", "ok", "retry"]`, that is `"retry"`, so a limit of 1 gives `[("retry", 2)]`.
 
 </details>
+
+## Exercise 25
+
+<details>
+<summary>Find a pair in sorted values · Can a single 4 make 8?</summary>
+
+For `[4]` the answer is `None`. For `[4, 4]` it is `(0, 1)`. The two positions must be distinct, even when they hold equal values.
+
+</details>
+
+## Exercise 26
+
+<details>
+<summary>Find the longest substring without repeats · Which part of abba wins?</summary>
+
+The answer is `"ab"`. The second `b` moves the start to index 2. The last `a` gives `"ba"`, which ties the earlier result.
+
+</details>
+
+## Exercise 27
+
+<details>
+<summary>Reverse a linked list · Where do the original links point after reversal?</summary>
+
+`head.next` is `None` and `tail.next` is the original `head`. The names still refer to the same two objects.
+
+</details>
+
+## Exercise 28
+
+<details>
+<summary>Measure the depth of a binary tree · How deep is the tree after adding 3?</summary>
+
+The depth is `3`. The path through 4, 2 and 3 contains three nodes and two edges.
+
+</details>
+
+## Exercise 29
+
+<details>
+<summary>Validate a binary search tree · Can 6 go to the left of 12 in this tree?</summary>
+
+`False`. The node is in the right subtree of 8, so its value must exceed 8. The local comparison with 12 alone would accept 6.
+
+</details>
+
+## Exercise 30
+
+<details>
+<summary>Count connected components · How many groups remain after connecting b and c?</summary>
+
+One. Starting at `a` reaches `b`, then `c`. Every key belongs to that same component.
+
+</details>
+
+## Exercise 31
+
+<details>
+<summary>Order jobs by dependency · What changes when log also requires load?</summary>
+
+The order becomes `["load", "fit", "log"]`. Completing load releases both jobs together. The dictionary lists fit before log.
+
+</details>
+
+## Exercise 32
+
+<details>
+<summary>Build a prefix cache · Which stored key matches running?</summary>
+
+The result is `4`. The strings `"running"` and `"runner"` share `"runn"`, but only `"run"` is a complete stored key along that part of the path.
+
+</details>
+
+## Exercise 33
+
+<details>
+<summary>Generate compatible configurations · How many ways can you select zero names?</summary>
+
+There is one choice, the empty tuple. Return `[()]`. An empty list would mean there were no valid choices.
+
+</details>
+
+## Exercise 34
+
+<details>
+<summary>Find the minimum path cost · What changes when 8 becomes -2?</summary>
+
+Move right twice and then down. The sum is `1 + 2 - 2 + 3 = 4`. The other two routes cost 7 and 9.
+
+</details>

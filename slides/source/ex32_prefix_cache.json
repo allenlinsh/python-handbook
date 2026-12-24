@@ -1,0 +1,140 @@
+{
+  "title": "A trie for shared prefixes",
+  "subtitle": "Which saved result can you reuse when only the beginning of a request matches?",
+  "slides": [
+    {
+      "title": "Several keys can match one request",
+      "body": "A prefix is a sequence of characters at the start of a string. The request cartoon starts with three stored keys. Each key has an integer value.",
+      "table": [
+        [
+          "Stored key",
+          "Value",
+          "Matches cartoon?"
+        ],
+        [
+          "car",
+          "8",
+          "Yes"
+        ],
+        [
+          "cart",
+          "0",
+          "Yes"
+        ],
+        [
+          "carton",
+          "5",
+          "No"
+        ],
+        [
+          "ca",
+          "2",
+          "Yes"
+        ]
+      ],
+      "takeaway": "The longest match is cart, so the answer is 0. The next letters of cartoon are o and o. The key carton would need o and n."
+    },
+    {
+      "title": "Shared letters lead to the same nodes",
+      "body": "Start at the root and follow one link per letter. Each node can hold a value for a complete key and links to longer keys. This tree is called a trie.",
+      "table": [
+        [
+          "Characters read",
+          "Stored value",
+          "Next letters"
+        ],
+        [
+          "ca",
+          "2",
+          "r"
+        ],
+        [
+          "car",
+          "8",
+          "t"
+        ],
+        [
+          "cart",
+          "0",
+          "o"
+        ],
+        [
+          "carto",
+          "None",
+          "n"
+        ],
+        [
+          "carton",
+          "5",
+          "None"
+        ]
+      ],
+      "takeaway": "The first four nodes shown also lie on the path to carton. A path can exist through carto even though nobody stored a value for carto."
+    },
+    {
+      "title": "Remember the last complete match",
+      "body": "Read cartoon from left to right. Whenever the current node contains a value, remember it. Stop at the first missing link.",
+      "table": [
+        [
+          "Characters read",
+          "Current node value",
+          "Best value so far"
+        ],
+        [
+          "car",
+          "8",
+          "8"
+        ],
+        [
+          "cart",
+          "0",
+          "0"
+        ],
+        [
+          "carto",
+          "None",
+          "0"
+        ],
+        [
+          "cartoo",
+          "Missing link",
+          "0"
+        ]
+      ],
+      "takeaway": "Zero is a valid value. Check for None explicitly. A test like if value would skip the match at cart."
+    },
+    {
+      "title": "A dictionary represents outgoing links",
+      "body": "Add the key care alongside cart. Both share the path through car. The node for car now has two links. Here each dictionary entry names the next node by its full prefix.",
+      "code": [
+        "links = {\"t\": \"cart\"}",
+        "links[\"e\"] = \"care\"",
+        "print(links.get(\"e\"), links.get(\"x\"))"
+      ],
+      "takeaway": "The output is care None. A trie can store the child objects directly. With one dictionary lookup per character, a search of m characters takes O(m) average time."
+    },
+    {
+      "title": "Practice with the empty key",
+      "body": "The root represents the empty string. A value stored there is the starting match for every lookup. Trace each input from that root.",
+      "table": [
+        [
+          "Stored key",
+          "Value"
+        ],
+        [
+          "Empty string",
+          "1"
+        ],
+        [
+          "to",
+          "7"
+        ],
+        [
+          "torch",
+          "4"
+        ]
+      ],
+      "takeaway": "What values do toast, tor, torchlight and tea return? Which lookup uses the value at the root?"
+    }
+  ]
+}

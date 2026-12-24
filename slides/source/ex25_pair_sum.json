@@ -1,0 +1,105 @@
+{
+  "title": "Two pointers in a sorted sequence",
+  "subtitle": "Which two parcels weigh exactly 13 kg together?",
+  "slides": [
+    {
+      "title": "One parcel can pair with several others",
+      "body": "Five parcels weigh 2, 4, 7, 9 and 12 kg. Each position identifies one parcel. Pick two different positions whose weights add up to 13.",
+      "code": [
+        "weights = [2, 4, 7, 9, 12]",
+        "print(weights[0] + weights[4])",
+        "print(weights[1] + weights[3])"
+      ],
+      "takeaway": "The sums are 14 and 13. Positions 1 and 3 work. How could we rule out several pairs at once?"
+    },
+    {
+      "title": "12 kg is too heavy for every partner",
+      "body": "Start with the lightest and heaviest parcels. Even the lightest partner makes the 12 kg parcel too heavy. Every other partner weighs at least as much.",
+      "table": [
+        [
+          "Partner",
+          "Combined weight"
+        ],
+        [
+          "2 kg",
+          "14 kg"
+        ],
+        [
+          "4 kg",
+          "16 kg"
+        ],
+        [
+          "7 kg",
+          "19 kg"
+        ],
+        [
+          "9 kg",
+          "21 kg"
+        ]
+      ],
+      "takeaway": "One comparison rules out every pair containing 12. Move the right index from 4 to 3."
+    },
+    {
+      "title": "The lightest parcel can also be ruled out",
+      "body": "The heaviest remaining parcel weighs 9 kg. Paired with 2 kg it gives 11 kg. Every other remaining partner for 2 kg would give an even smaller sum.",
+      "table": [
+        [
+          "Left index",
+          "Right index",
+          "Sum",
+          "Decision"
+        ],
+        [
+          "0",
+          "4",
+          "2 + 12 = 14",
+          "Remove index 4"
+        ],
+        [
+          "0",
+          "3",
+          "2 + 9 = 11",
+          "Remove index 0"
+        ],
+        [
+          "1",
+          "3",
+          "4 + 9 = 13",
+          "Return (1, 3)"
+        ]
+      ],
+      "takeaway": "These two moving indices are called pointers. Sorting makes each discarded endpoint safe to ignore."
+    },
+    {
+      "title": "Equal weights still need two positions",
+      "body": "Now look for a total of 14 kg using the same parcels. Positions 0 and 4 work immediately. A different choice, 7 plus 7, would require two parcels of that weight.",
+      "table": [
+        [
+          "Available weights",
+          "Candidate indices",
+          "Can we use both?"
+        ],
+        [
+          "[7]",
+          "0, 0",
+          "No. One parcel."
+        ],
+        [
+          "[7, 7]",
+          "0, 1",
+          "Yes. Two parcels."
+        ]
+      ],
+      "takeaway": "Stop when the indices meet. Each unsuccessful comparison removes one position, so at most n - 1 comparisons are needed for a nonempty sequence of length n."
+    },
+    {
+      "title": "Practice with a negative value",
+      "body": "Use two indices on these sorted readings. Start at opposite ends. Record the sum at each step and the index you can rule out.",
+      "code": [
+        "readings = [-6, -1, 2, 5, 10]",
+        "target = 7"
+      ],
+      "takeaway": "Which two positions reach 7? How would the first decision change for a target of 3?"
+    }
+  ]
+}

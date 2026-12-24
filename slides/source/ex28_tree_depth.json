@@ -1,0 +1,148 @@
+{
+  "title": "Recursion on a binary tree",
+  "subtitle": "How many nodes lie on the longest path from a root to a leaf?",
+  "slides": [
+    {
+      "title": "A node has two places for children",
+      "body": "A binary tree starts at a root. Each node can have a left and a right child. A leaf has neither. In this tree A is the root, and C and D are leaves.",
+      "table": [
+        [
+          "Node",
+          "Left child",
+          "Right child"
+        ],
+        [
+          "A",
+          "B",
+          "C"
+        ],
+        [
+          "B",
+          "None",
+          "D"
+        ],
+        [
+          "C",
+          "None",
+          "None"
+        ],
+        [
+          "D",
+          "None",
+          "None"
+        ]
+      ],
+      "takeaway": "The paths from A to a leaf are A, C and A, B, D. Counting nodes gives lengths 2 and 3."
+    },
+    {
+      "title": "An empty child contributes zero nodes",
+      "body": "For each node, consider the tree that starts there. This smaller tree is called a subtree. The subtree at D contains just D.",
+      "table": [
+        [
+          "Subtree root",
+          "Left depth",
+          "Right depth",
+          "Depth including root"
+        ],
+        [
+          "D",
+          "0",
+          "0",
+          "1"
+        ],
+        [
+          "C",
+          "0",
+          "0",
+          "1"
+        ],
+        [
+          "B",
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      "takeaway": "Count the current node once and add the larger child depth. At B, the longer path goes through D."
+    },
+    {
+      "title": "The same calculation works at every node",
+      "body": "At A the child depths are 2 and 1. The longer path goes through B. Adding A gives the depth of the whole tree.",
+      "code": [
+        "left_depth = 2",
+        "right_depth = 1",
+        "print(1 + max(left_depth, right_depth))"
+      ],
+      "takeaway": "This prints 3. A function that calls itself on each child uses recursion. An empty child supplies the answer 0 immediately."
+    },
+    {
+      "title": "A call waits for each child to return",
+      "body": "Visit the left child first. The call for A waits while B computes its depth. B in turn waits for D. Once B returns, A can evaluate C.",
+      "table": [
+        [
+          "Current call",
+          "Calls still waiting",
+          "Value returned"
+        ],
+        [
+          "D",
+          "A, B",
+          "1"
+        ],
+        [
+          "B",
+          "A",
+          "2"
+        ],
+        [
+          "C",
+          "A",
+          "1"
+        ],
+        [
+          "A",
+          "None",
+          "3"
+        ]
+      ],
+      "takeaway": "Each node contributes one calculation. The maximum number of active calls grows with the height of the tree."
+    },
+    {
+      "title": "Practice with one missing child",
+      "body": "Follow the child links from P. Compute the depths for the leaves first and work back to P.",
+      "table": [
+        [
+          "Node",
+          "Left child",
+          "Right child"
+        ],
+        [
+          "P",
+          "None",
+          "Q"
+        ],
+        [
+          "Q",
+          "R",
+          "S"
+        ],
+        [
+          "R",
+          "None",
+          "None"
+        ],
+        [
+          "S",
+          "T",
+          "None"
+        ],
+        [
+          "T",
+          "None",
+          "None"
+        ]
+      ],
+      "takeaway": "What depths do the calls for Q and P return? Which path determines both results?"
+    }
+  ]
+}

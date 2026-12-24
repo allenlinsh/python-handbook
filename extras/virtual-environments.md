@@ -1,6 +1,6 @@
 # Reproduce a Python environment
 
-Set up a second copy of the handbook and prove which interpreter and package it uses. The 24 exercises use the standard library. This lab adds one dependency, `wheel`, so you can practice installing a pinned version.
+Set up a second copy of the handbook and prove which interpreter and package it uses. The handbook exercises use the standard library. This lab adds one dependency, `wheel`, so you can practice installing a pinned version.
 
 ## Start from a clean checkout
 
