@@ -1,0 +1,37 @@
+exercises/ex02_group_events.py
+  s_f78028d9e5be75::t_56631f2f61d511 18,21-22
+exercises/ex13_instance_state.py
+  s_ba6cb31c7f1b28::t_bacf3d24b1cf7e 10-11,24-25
+exercises/ex14_value_records.py
+  s_ba6cb31c7f1b28::t_0eca5a9cd27ebc 13-14,21-22,24,26-27
+exercises/ex15_repeatable_iterable.py
+  s_ba6cb31c7f1b28::t_93f53931432fe1 12-13,23-33,36
+exercises/ex16_merge_streams.py
+  s_ba6cb31c7f1b28::t_13c58a91fa1ed5 15-16,25-71
+exercises/ex17_bracket_stack.py
+  s_ba6cb31c7f1b28::t_53d292ed991be2 12-14,22-41,43-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b48a43517f8acfa3be1152dffa348323c91674ea",
+  "prompts": {},
+  "sessions": {
+    "s_ba6cb31c7f1b28": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2908c-a498-7b30-8158-71f1724f23c5",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Allen Lin <allenlinsh@gmail.com>"
+    },
+    "s_f78028d9e5be75": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a13f50-2a8c-7421-94c1-1ecb8b96a39d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
